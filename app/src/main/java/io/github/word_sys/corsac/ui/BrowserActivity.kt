@@ -542,6 +542,15 @@ class BrowserActivity :
         app.preferences.registerListener(preferenceChangeListener)
         applyToolbarPositionFromIntent(intent)
         applyDynamicToolbarFromIntent(intent)
+        binding.browserToolbar.onServiceGithubClicked = {
+            loadUrlInActiveTab("https://github.com/")
+        }
+        binding.browserToolbar.onServiceChatGptClicked = {
+            loadUrlInActiveTab("https://chatgpt.com/")
+        }
+        binding.browserToolbar.onServiceClaudeClicked = {
+            loadUrlInActiveTab("https://claude.ai/")
+        }
         binding.browserToolbar.onTabsClicked = { openTabTray() }
         binding.browserToolbar.onTabsLongClicked = { showNewContainerTabDialog() }
         binding.browserToolbar.onPinnedExtensionClicked = {
@@ -2643,24 +2652,17 @@ class BrowserActivity :
 
     private fun applyAppearancePreferences() {
         val prefs = CorsacApplication.from(this).preferences
-        if (!hasIntentToolbarPositionOverride) {
-            val desiredPosition = if (prefs.isBottomToolbar) {
-                ToolbarPosition.BOTTOM
-            } else {
-                ToolbarPosition.TOP
-            }
-            if (toolbarPositionController.position != desiredPosition) {
-                toolbarPositionController.apply(desiredPosition)
-                dynamicToolbarController.onToolbarPositionChanged()
-                findInPageController?.onToolbarPositionChanged()
-            }
+        // The three-service terminal keeps its service switcher fixed at the top.
+        if (toolbarPositionController.position != ToolbarPosition.TOP) {
+            toolbarPositionController.apply(ToolbarPosition.TOP)
+            dynamicToolbarController.onToolbarPositionChanged()
+            findInPageController?.onToolbarPositionChanged()
         }
         if (::tabManager.isInitialized) {
             applySystemBarPrivacyTint(currentTabState().isPrivate)
         }
-        if (!hasIntentDynamicToolbarOverride) {
-            dynamicToolbarController.isEnabled = prefs.hideToolbarOnScroll
-        }
+        // Never hide the only service navigation controls while scrolling.
+        dynamicToolbarController.isEnabled = false
         pullToRefreshPrefEnabled = prefs.pullToRefreshEnabled
         updateSwipeRefreshEnabled()
     }
@@ -2682,10 +2684,9 @@ class BrowserActivity :
 
     private fun applyDynamicToolbarFromIntent(intent: Intent?) {
         if (intent == null || !intent.hasExtra(EXTRA_DYNAMIC_TOOLBAR)) return
-        val enabled = intent.getBooleanExtra(EXTRA_DYNAMIC_TOOLBAR, true)
         intent.removeExtra(EXTRA_DYNAMIC_TOOLBAR)
         hasIntentDynamicToolbarOverride = true
-        dynamicToolbarController.isEnabled = enabled
+        dynamicToolbarController.isEnabled = false
     }
 
     private fun handleSettingsActionExtras(intent: Intent?) {
