@@ -2,13 +2,11 @@
 package io.github.word_sys.corsac.ui.home
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.Gravity
-import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import io.github.word_sys.corsac.storage.TopSite
@@ -34,6 +32,7 @@ class HomeView @JvmOverloads constructor(
 
     var callbacks: Callbacks? = null
     private val serviceButtons = mutableListOf<TextView>()
+    private var initialFocusRequested = false
 
     init {
         orientation = VERTICAL
@@ -85,7 +84,6 @@ class HomeView @JvmOverloads constructor(
         }
         addView(footer, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
 
-        post { serviceButtons.firstOrNull()?.requestFocus() }
     }
 
     private fun addServiceButton(label: String, host: String, url: String) {
@@ -129,7 +127,12 @@ class HomeView @JvmOverloads constructor(
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
 
-    fun render(isPrivate: Boolean, topSites: List<TopSite>) = Unit
+    fun render(isPrivate: Boolean, topSites: List<TopSite>) {
+        if (!initialFocusRequested) {
+            initialFocusRequested = true
+            post { serviceButtons.firstOrNull()?.requestFocus() }
+        }
+    }
 
     fun submitTopSites(topSites: List<TopSite>) = Unit
 
