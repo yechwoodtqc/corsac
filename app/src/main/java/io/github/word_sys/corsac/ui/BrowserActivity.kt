@@ -2668,15 +2668,10 @@ class BrowserActivity :
     }
 
     private fun applyToolbarPositionFromIntent(intent: Intent?) {
-        val extra = intent?.getStringExtra(EXTRA_TOOLBAR_POSITION)?.lowercase() ?: return
-        val nextPosition = when (extra) {
-            "bottom" -> ToolbarPosition.BOTTOM
-            "top" -> ToolbarPosition.TOP
-            else -> return
-        }
+        intent?.removeExtra(EXTRA_TOOLBAR_POSITION)
         hasIntentToolbarPositionOverride = true
-        if (toolbarPositionController.position != nextPosition) {
-            toolbarPositionController.apply(nextPosition)
+        if (toolbarPositionController.position != ToolbarPosition.TOP) {
+            toolbarPositionController.apply(ToolbarPosition.TOP)
             dynamicToolbarController.onToolbarPositionChanged()
             findInPageController?.onToolbarPositionChanged()
         }
