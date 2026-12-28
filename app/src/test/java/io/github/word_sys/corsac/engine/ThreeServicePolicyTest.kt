@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: MPL-2.0
+package io.github.word_sys.corsac.engine
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [23])
+class ThreeServicePolicyTest {
+    @Test
+    fun permitsOnlyTheThreeHttpsServiceRootsAndTheirSubdomains() {
+        listOf(
+            "https://github.com/",
+            "https://gist.github.com/",
+            "https://chatgpt.com/",
+            "https://cdn.chatgpt.com/",
+            "https://claude.ai/",
+            "https://www.claude.ai/",
+        ).forEach { assertTrue("$it should be allowed", ThreeServicePolicy.isAllowedNavigation(it)) }
+    }
+
+    @Test
+    fun rejectsLookalikeHostsAndUnlistedServices() {
+        listOf(
+            "https://github.com.attacker.example/",
+            "https://notgithub.com/",
+            "https://chatgpt.com.evil.test/",
+            "https://claude.ai.example/",
+            "https://google.com/",
+            "https://accounts.google.com/",
+            "https://openai.com/",
+            "https://anthropic.com/",
+        ).forEach { assertFalse("$it should be rejected", ThreeServicePolicy.isAllowedNavigation(it)) }
+    }
+
+    @Test
+    fun rejectsInsecureSchemesAndNonstandardPorts() {
+        listOf(
+            "http://github.com/",
+            "ftp://github.com/",
+            "https://github.com:8443/",
+            "https://github.com:8080/",
+            "javascript:alert(1)",
+            "data:text/html,blocked",
+        ).forEach { assertFalse("$it should be rejected", ThreeServicePolicy.isAllowedNavigation(it)) }
+    }
+
+    @Test
+    fun rejectsCredentialBearingUrls() {
+        assertFalse(
+            ThreeServicePolicy.isAllowedNavigation("https://attacker@github.com/"),
+        )
+    }
+
+    @Test
+    fun permitsOnlyRequiredInternalGeckoDocuments() {
+        assertTrue(ThreeServicePolicy.isAllowedNavigation("about:blank"))
+        assertTrue(ThreeServicePolicy.isAllowedNavigation("about:home"))
+        assertTrue(
+            ThreeServicePolicy.isAllowedNavigation("resource://android/assets/error.html?kind=network"),
+        )
+        assertFalse(ThreeServicePolicy.isAllowedNavigation("about:config"))
+        assertFalse(ThreeServicePolicy.isAllowedNavigation("resource://android/other.html"))
+    }
+}
