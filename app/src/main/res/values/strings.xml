@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <resources>
-    <string name="app_name">Corsac</string>
+    <string name="app_name">Workspace</string>
     <string name="url_bar_hint">Search or enter address</string>
     <string name="cd_site_security">Site security information</string>
     <string name="cd_reader_mode">Toggle Reader Mode</string>
