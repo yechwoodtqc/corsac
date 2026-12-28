@@ -385,81 +385,8 @@ class BrowserActivity :
         }
 
         override fun onExternalResponse(response: WebResponse) {
-            // The dedicated build does not expose downloads, extension installs, or file opening.
+            // The terminal never downloads, opens external documents, or installs extensions.
             runCatching { response.body?.close() }
-            return
-            val contentType = response.headers.entries
-                .firstOrNull { it.key.equals("content-type", ignoreCase = true) }
-                ?.value
-            val contentDisposition = response.headers.entries
-                .firstOrNull { it.key.equals("content-disposition", ignoreCase = true) }
-                ?.value
-            val isAttachment = contentDisposition
-                ?.contains("attachment", ignoreCase = true) == true
-            val isInlinePdf = IncomingFileHandler.normalizeMimeType(contentType) == "application/pdf" &&
-                !isAttachment &&
-                response.body != null
-            if (isInlinePdf) {
-                val targetTabId = activeTabId ?: tabManager.tabStore.activeTabId()
-                val rawName = Uri.parse(response.uri).lastPathSegment ?: "document.pdf"
-                lifecycleScope.launch {
-                    val result = IncomingFileHandler.stageStream(
-                        context = this@BrowserActivity,
-                        input = response.body!!,
-                        rawFilename = rawName,
-                        mimeType = "application/pdf",
-                    )
-                    if (isDestroyed) return@launch
-                    when (result) {
-                        is IncomingFileHandler.OpenFileResult.Ready -> {
-                            hideCrashBanner()
-                            currentScrollY = 0
-                            dynamicToolbarController.onPageNavigation()
-                            if (targetTabId != null && targetTabId == activeTabId) {
-                                loadUrlInActiveTab(result.fileUri)
-                            } else {
-                                tabManager.createTab(
-                                    url = result.fileUri,
-                                    isPrivate = activeSession?.state?.isPrivate == true,
-                                    select = true,
-                                )
-                            }
-                        }
-                        else -> showFileOpenError(result)
-                    }
-                }
-                return
-            }
-            val isXpi = CorsacDownloadManager.isXpiResponse(response.uri, contentType, contentDisposition)
-            val startDownload = {
-                runWithStoragePermission(
-                    onCancel = { runCatching { response.body?.close() } },
-                ) {
-                    val referer = activeSession?.state?.url?.takeIf { it.isNotBlank() }
-                    val userAgent = activeSession?.session?.settings?.userAgentOverride
-                    lifecycleScope.launch {
-                        val outcome = downloadManager.handleExternalResponse(
-                            response = response,
-                            referer = referer,
-                            userAgent = userAgent,
-                        )
-                        if (outcome != null && !isDestroyed) {
-                            presentDownloadOutcome(outcome)
-                        }
-                    }
-                }
-            }
-            if (isXpi) {
-                startDownload()
-            } else {
-                val (filename, resolvedMime) = CorsacDownloadManager.resolveExternalResponseMetadata(response)
-                confirmDangerousDownloadIfNeeded(
-                    filename = filename,
-                    mimeType = resolvedMime,
-                    onCancel = { runCatching { response.body?.close() } },
-                    onProceed = startDownload,
-                )
-            }
         }
 
         override fun onCrash() {
