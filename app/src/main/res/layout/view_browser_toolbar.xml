@@ -103,6 +103,7 @@
 
             <TextView
                 android:id="@+id/service_github"
+                android:nextFocusDown="@id/gecko_view"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
                 android:layout_weight="1"
@@ -119,6 +120,7 @@
 
             <TextView
                 android:id="@+id/service_chatgpt"
+                android:nextFocusDown="@id/gecko_view"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
                 android:layout_weight="1"
@@ -135,6 +137,7 @@
 
             <TextView
                 android:id="@+id/service_claude"
+                android:nextFocusDown="@id/gecko_view"
                 android:layout_width="0dp"
                 android:layout_height="40dp"
                 android:layout_weight="1"
