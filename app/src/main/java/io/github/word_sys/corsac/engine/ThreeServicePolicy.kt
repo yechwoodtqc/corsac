@@ -28,7 +28,8 @@ object ThreeServicePolicy {
                 rawUri.equals("about:home", ignoreCase = true)
         }
         if (scheme == "resource") {
-            return rawUri.startsWith("resource://android/assets/error.html", ignoreCase = true)
+            return uri.authority.equals("android", ignoreCase = true) &&
+                uri.path == "/assets/error.html"
         }
         if (scheme != "https") return false
         if (!uri.userInfo.isNullOrEmpty()) return false
