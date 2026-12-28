@@ -7,6 +7,7 @@ import android.animation.ObjectAnimator
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
+import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.net.Uri
@@ -21,6 +22,7 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.widget.ImageViewCompat
@@ -58,6 +60,9 @@ class BrowserToolbarView @JvmOverloads constructor(
     var onTabsLongClicked: (() -> Unit)? = null
     var onPinnedExtensionClicked: (() -> Unit)? = null
     var onMenuClicked: (() -> Unit)? = null
+    var onServiceGithubClicked: (() -> Unit)? = null
+    var onServiceChatGptClicked: (() -> Unit)? = null
+    var onServiceClaudeClicked: (() -> Unit)? = null
 
     private var isPrivateMode = false
     private var hasAppliedPrivateMode = false
@@ -120,8 +125,34 @@ class BrowserToolbarView @JvmOverloads constructor(
         }
         binding.btnPinnedExtension.setOnClickListener { onPinnedExtensionClicked?.invoke() }
         binding.btnMenu.setOnClickListener { onMenuClicked?.invoke() }
+        binding.serviceGithub.setOnClickListener { onServiceGithubClicked?.invoke() }
+        binding.serviceChatgpt.setOnClickListener { onServiceChatGptClicked?.invoke() }
+        binding.serviceClaude.setOnClickListener { onServiceClaudeClicked?.invoke() }
+        styleServiceButton(binding.serviceGithub)
+        styleServiceButton(binding.serviceChatgpt)
+        styleServiceButton(binding.serviceClaude)
 
         setPrivateMode(false)
+    }
+
+    private fun styleServiceButton(button: TextView) {
+        button.isFocusable = true
+        button.isFocusableInTouchMode = true
+        button.setOnFocusChangeListener { view, focused ->
+            val density = resources.displayMetrics.density
+            view.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 7f * density
+                setColor(if (focused) chromeAccentColor else Color.TRANSPARENT)
+                setStroke(
+                    (if (focused) 2f else 1f) * density,
+                    if (focused) chromeOnAccentColor else secondaryTint,
+                )
+            }
+            (view as TextView).setTextColor(
+                if (focused) chromeOnAccentColor else primaryTint,
+            )
+        }
     }
 
     fun render(state: TabState) {
