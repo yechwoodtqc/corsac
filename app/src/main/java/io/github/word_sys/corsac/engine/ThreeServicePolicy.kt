@@ -22,6 +22,14 @@ object ThreeServicePolicy {
     fun isAllowedNavigation(rawUri: String): Boolean {
         val uri = runCatching { Uri.parse(rawUri) }.getOrNull() ?: return false
         val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return false
+        // Gecko's local error document and blank iframe documents are not remote destinations.
+        if (scheme == "about") {
+            return rawUri.equals("about:blank", ignoreCase = true) ||
+                rawUri.equals("about:home", ignoreCase = true)
+        }
+        if (scheme == "resource") {
+            return rawUri.startsWith("resource://android/assets/error.html", ignoreCase = true)
+        }
         if (scheme != "https") return false
         if (!uri.userInfo.isNullOrEmpty()) return false
         if (uri.port != -1 && uri.port != 443) return false
