@@ -333,7 +333,8 @@ class BrowserActivity :
             )
         }
 
-        override fun onNewSession(openerTabId: String, uri: String): GeckoResult<GeckoSession> {
+        override fun onNewSession(openerTabId: String, uri: String): GeckoResult<GeckoSession>? {
+            if (!ThreeServicePolicy.isAllowedNavigation(uri)) return null
             val created = tabManager.openChildTabForNewSession(openerTabId, uri)
             // Defer selecting the child tab until Gecko opens the returned unopened session.
             binding.browserRoot.post {
@@ -384,6 +385,9 @@ class BrowserActivity :
         }
 
         override fun onExternalResponse(response: WebResponse) {
+            // The dedicated build does not expose downloads, extension installs, or file opening.
+            runCatching { response.body?.close() }
+            return
             val contentType = response.headers.entries
                 .firstOrNull { it.key.equals("content-type", ignoreCase = true) }
                 ?.value
