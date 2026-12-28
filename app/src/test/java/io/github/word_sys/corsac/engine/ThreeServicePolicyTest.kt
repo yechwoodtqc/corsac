@@ -60,6 +60,7 @@ class ThreeServicePolicyTest {
     fun permitsOnlyRequiredInternalGeckoDocuments() {
         assertTrue(ThreeServicePolicy.isAllowedNavigation("about:blank"))
         assertTrue(ThreeServicePolicy.isAllowedNavigation("about:home"))
+        assertTrue(ThreeServicePolicy.isAllowedNavigation("about:newtab"))
         assertTrue(
             ThreeServicePolicy.isAllowedNavigation("resource://android/assets/error.html?kind=network"),
         )
