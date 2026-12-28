@@ -25,7 +25,8 @@ object ThreeServicePolicy {
         // Gecko's local error document and blank iframe documents are not remote destinations.
         if (scheme == "about") {
             return rawUri.equals("about:blank", ignoreCase = true) ||
-                rawUri.equals("about:home", ignoreCase = true)
+                rawUri.equals("about:home", ignoreCase = true) ||
+                rawUri.equals("about:newtab", ignoreCase = true)
         }
         if (scheme == "resource") {
             return uri.authority.equals("android", ignoreCase = true) &&
