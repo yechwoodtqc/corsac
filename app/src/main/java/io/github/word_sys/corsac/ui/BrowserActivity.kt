@@ -43,6 +43,7 @@ import io.github.word_sys.corsac.engine.SessionHistoryDelegate
 import io.github.word_sys.corsac.engine.SessionNavigationDelegate
 import io.github.word_sys.corsac.engine.SessionPermissionDelegate
 import io.github.word_sys.corsac.engine.TabState
+import io.github.word_sys.corsac.engine.ThreeServicePolicy
 import io.github.word_sys.corsac.extensions.CorsacActionDelegate
 import io.github.word_sys.corsac.extensions.ExtensionActionState
 import io.github.word_sys.corsac.extensions.ExtensionInstaller
@@ -318,6 +319,9 @@ class BrowserActivity :
                 app.readerModeController.onSessionNavigated(session, url)
             }
         }
+
+        override fun isNavigationAllowed(uri: String): Boolean =
+            ThreeServicePolicy.isAllowedNavigation(uri)
 
         override fun onResolveAllowJavascript(url: String): Boolean {
             val app = CorsacApplication.from(this@BrowserActivity)
