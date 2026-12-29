@@ -79,7 +79,7 @@ object ThreeServicePolicy {
 
     fun isAllowedDownload(rawUri: String, activePageUri: String?): Boolean {
         if (rawUri.startsWith("data:", ignoreCase = true)) {
-            return activePageUri?.let { isAllowedNavigation(it) } == true
+            return activePageUri?.let { isAllowedServicePage(it) || isAllowedDownloadHost(it) } == true
         }
         val activeAllowed = activePageUri?.let { page ->
             isAllowedServicePage(page) || isAllowedDownloadHost(page)
