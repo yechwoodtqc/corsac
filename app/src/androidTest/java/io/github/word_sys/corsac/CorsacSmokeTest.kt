@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
+import android.view.KeyEvent
 import android.view.View
 import androidx.preference.Preference
 import androidx.test.core.app.ActivityScenario
@@ -64,6 +65,16 @@ class CorsacSmokeTest {
                     focused = activity.findViewById<View>(R.id.service_github).hasFocus()
                 }
                 focused
+            }
+            scenario.onActivity { activity ->
+                val github = activity.findViewById<View>(R.id.service_github)
+                val geckoView = activity.findViewById<View>(R.id.gecko_view)
+                activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN))
+                activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_DOWN))
+                assertTrue("D-pad Down must move focus from services into the page", geckoView.hasFocus())
+                activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_UP))
+                activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_UP))
+                assertTrue("D-pad Up at the top of the page must return to the last service", github.hasFocus())
             }
         }
     }
