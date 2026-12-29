@@ -174,6 +174,7 @@ class BrowserActivity :
     private var pendingPrivateUnlockCancel: (() -> Unit)? = null
     private var isDeviceCredentialPromptActive = false
     private var privateContentConcealed = false
+    private var hasRequestedInitialServiceFocus = false
     private var lastAppliedSystemBarPrivate: Boolean? = null
     private var lastAppliedFlagSecure: Boolean? = null
 
@@ -833,6 +834,10 @@ class BrowserActivity :
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && !hasRequestedInitialServiceFocus && ::binding.isInitialized) {
+            hasRequestedInitialServiceFocus = true
+            binding.browserToolbar.binding.serviceGithub.requestFocus()
+        }
         fullscreenManager.onWindowFocusChanged(hasFocus)
     }
 
