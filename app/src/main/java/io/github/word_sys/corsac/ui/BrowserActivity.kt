@@ -175,6 +175,7 @@ class BrowserActivity :
     private var isDeviceCredentialPromptActive = false
     private var privateContentConcealed = false
     private var hasRequestedInitialServiceFocus = false
+    private var lastFocusedServiceViewId: Int = R.id.service_github
     private var lastAppliedSystemBarPrivate: Boolean? = null
     private var lastAppliedFlagSecure: Boolean? = null
 
@@ -843,7 +844,27 @@ class BrowserActivity :
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN) {
+        if (event.action == KeyEvent.ACTION_DOWN && ::binding.isInitialized) {
+            val serviceIds = intArrayOf(
+                R.id.service_github,
+                R.id.service_chatgpt,
+                R.id.service_claude,
+            )
+            val focusedId = currentFocus?.id
+            if (focusedId != null && focusedId in serviceIds) {
+                lastFocusedServiceViewId = focusedId
+                if (event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                    binding.geckoView.requestFocus()
+                    return true
+                }
+            } else if (
+                binding.geckoView.hasFocus() &&
+                event.keyCode == KeyEvent.KEYCODE_DPAD_UP &&
+                currentScrollY <= 0
+            ) {
+                binding.browserToolbar.findViewById<View>(lastFocusedServiceViewId).requestFocus()
+                return true
+            }
             if (event.isCtrlPressed) {
                 when (event.keyCode) {
                     KeyEvent.KEYCODE_L -> {
