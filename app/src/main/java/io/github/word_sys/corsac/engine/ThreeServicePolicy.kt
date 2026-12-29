@@ -15,6 +15,7 @@ object ThreeServicePolicy {
         "github.com",
         "chatgpt.com",
         "claude.ai",
+        "filterlghacked.com",
     )
 
     private val serviceAuthHosts = setOf(
