@@ -18,6 +18,7 @@ class ThreeServicePolicyTest {
             "https://gist.github.com/",
             "https://chatgpt.com/",
             "https://cdn.chatgpt.com/",
+            "https://auth.openai.com/",
             "https://claude.ai/",
             "https://www.claude.ai/",
             "https://accounts.google.com/",
@@ -37,6 +38,7 @@ class ThreeServicePolicyTest {
             "https://google.com/",
             "https://drive.google.com/",
             "https://openai.com/",
+            "https://platform.openai.com/",
             "https://anthropic.com/",
         ).forEach { assertFalse("$it should be rejected", ThreeServicePolicy.isAllowedNavigation(it)) }
     }
