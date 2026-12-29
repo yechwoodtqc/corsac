@@ -113,6 +113,8 @@ jobs:
       # to run real Android instrumentation smoke tests on GitHub-hosted x64 runners.
       - name: Run app smoke tests on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 35
           target: google_apis
@@ -122,8 +124,6 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           enable-hw-keyboard: true
-          env:
-            ANDROID_I_WANT_MY_TCG: "yes"
           script: |
             adb shell getprop ro.product.cpu.abilist
             # Match the LG Exalt's compact 240x400 display for layout/focus smoke tests.
