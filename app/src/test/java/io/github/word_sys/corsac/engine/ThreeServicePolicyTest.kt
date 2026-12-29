@@ -74,6 +74,24 @@ class ThreeServicePolicyTest {
                 "https://github.com/",
             ),
         )
+        assertFalse(
+            ThreeServicePolicy.isAllowedNavigation(
+                "https://platform.openai.com/",
+                "https://chatgpt.com/",
+            ),
+        )
+        assertFalse(
+            ThreeServicePolicy.isAllowedNavigation(
+                "https://console.anthropic.com/",
+                "https://claude.ai/",
+            ),
+        )
+        assertTrue(
+            ThreeServicePolicy.isAllowedNavigation(
+                "https://downloads.claude.ai/file.pdf",
+                "https://claude.ai/",
+            ),
+        )
     }
 
     @Test
