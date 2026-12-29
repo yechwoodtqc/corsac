@@ -54,7 +54,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "io.github.word_sys.corsac"
+        applicationId = "com.lge.corsac"
         minSdk = 23
         targetSdk = 34
         versionCode = 6
