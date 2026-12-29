@@ -88,6 +88,13 @@ class CorsacSmokeTest {
     @Test
     fun fourServiceShortcutsAreDpadReachableAndLoadTheirApprovedHomePages() {
         ActivityScenario.launch(BrowserActivity::class.java).use { scenario ->
+            waitUntil(message = "Service row did not finish measuring") {
+                var measured = false
+                scenario.onActivity { activity ->
+                    measured = activity.findViewById<View>(R.id.service_switcher).width > 0
+                }
+                measured
+            }
             scenario.onActivity { activity ->
                 val app = CorsacApplication.from(activity)
                 val toolbar = activity.findViewById<View>(R.id.browser_toolbar)
