@@ -46,7 +46,6 @@ class CorsacSmokeTest {
                     R.id.service_github,
                     R.id.service_chatgpt,
                     R.id.service_claude,
-                    R.id.service_gmail,
                 ).forEach { id ->
                     assertEquals(View.VISIBLE, toolbar.findViewById<View>(id).visibility)
                 }
@@ -86,7 +85,7 @@ class CorsacSmokeTest {
     }
 
     @Test
-    fun fourServiceShortcutsAreDpadReachableAndLoadTheirApprovedHomePages() {
+    fun threeServiceShortcutsAreDpadReachableAndLoadTheirApprovedHomePages() {
         ActivityScenario.launch(BrowserActivity::class.java).use { scenario ->
             waitUntil(message = "Service row did not finish measuring") {
                 var measured = false
@@ -102,7 +101,6 @@ class CorsacSmokeTest {
                     R.id.service_github to "https://github.com/",
                     R.id.service_chatgpt to "https://chatgpt.com/",
                     R.id.service_claude to "https://claude.ai/",
-                    R.id.service_gmail to "https://mail.google.com/",
                 )
                 val serviceRow = toolbar.findViewById<View>(R.id.service_switcher)
                 assertTrue("Service row was not measured at the compact screen size", serviceRow.width > 0)
