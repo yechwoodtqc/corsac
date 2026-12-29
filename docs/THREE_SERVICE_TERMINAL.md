@@ -1,38 +1,32 @@
-# Three-Service Terminal Security and Implementation Status
+# Workspace restricted services
 
-This branch converts Corsac into a D-pad-first launcher for GitHub, ChatGPT and Claude.
+Workspace is a D-pad-first GeckoView app for the following destinations:
 
-## Fixed service destinations
+- GitHub: `https://github.com/`
+- ChatGPT: `https://chatgpt.com/`
+- Claude: `https://claude.ai/`
+- Google Account sign-in and Gmail: `accounts.google.com`, `myaccount.google.com`, and `mail.google.com`
 
-- `https://github.com/`
-- `https://chatgpt.com/`
-- `https://claude.ai/`
+## Navigation and downloads
 
-Document navigations are restricted to HTTPS on these three registrable domains and their subdomains. Nonstandard ports, URL user-info, HTTP, arbitrary schemes, lookalike hosts and unknown top-level destinations are denied. Only the internal `about:blank`, `about:home`, `about:newtab` and Corsac error document are permitted as local Gecko documents.
+Top-level HTTPS navigation is limited to the three requested services, Gmail, and the Google account sign-in pages needed to access Gmail. Unrelated Google products such as Drive are not included as allowed destinations. HTTP, arbitrary schemes, nonstandard ports, credential-bearing URLs, lookalike hosts, and unrelated top-level sites are denied.
 
-The Android manifest is launcher-only. It intentionally does not advertise HTTP/HTTPS VIEW or BROWSABLE intent filters, a Custom Tabs service, or file-opening entry points. Cleartext traffic is disabled. Only INTERNET and ACCESS_NETWORK_STATE permissions remain.
+Downloads are enabled again. The app accepts download responses only when they come from an approved file host and the active page is one of the approved services. This covers GitHub release assets, ChatGPT file links, Claude/Anthropic file hosts, and Gmail attachment hosts. Android 6 storage permission is requested when required, and the existing download manager saves files to Downloads. Extension installs remain disabled.
 
-## Critical security boundary
+The app remains launcher-only: it is not registered as a general Android browser and does not receive arbitrary HTTP/HTTPS links from other apps.
 
-The GeckoSession NavigationDelegate policy governs document navigations and redirects. It does **not** by itself constitute a complete network firewall for subresources. Scripts, stylesheets, images, fetch/XHR, WebSockets, service workers and other requests may use third-party hosts without causing a document navigation.
+## Google sign-in limitation
 
-A bundled GeckoView WebExtension using `webRequest.onBeforeRequest` with blocking permission is the planned next enforcement layer. It must be installed before the first service page is loaded and must enforce a separately reviewed resource-host allowlist while denying third-party main-frame and sub-frame loads. Do not describe the app as fully site-locked, and do not distribute it as meeting the strict isolation requirement, until this layer is implemented and tested against all three services.
+Google may reject OAuth sign-in inside an embedded GeckoView browser with its embedded-user-agent restriction. The app now permits Google Account and Gmail pages and will attempt the normal in-app sign-in flow, but the app cannot override Google's server-side policy. If Google rejects the embedded sign-in, there is no reliable in-app workaround that preserves the no-external-browser requirement.
 
-The resource-host allowlist must be derived from captured requests while loading the three services, not guessed. Google authentication domains must remain excluded because this build has no external-browser handoff and embedded Google OAuth is not supported.
+## Security boundary
 
-## UI direction
+The GeckoSession navigation delegate restricts document navigations and redirects. It is not a packet-level firewall for every script, stylesheet, image, fetch/XHR, WebSocket, or service-worker request. The download response gate is separate and does not turn document navigation filtering into a complete network firewall. Do not describe the app as a full network sandbox.
 
-- Native three-button service launcher.
-- Fixed GitHub / ChatGPT / Claude switcher in the top toolbar.
-- No address/search bar, tab tray, menu, extension controls or browser chrome.
-- D-pad focus styling and focus links between the service switcher and GeckoView.
-- Downloads and external response handling disabled.
+## Validation
 
-## Validation still required
-
-1. Run repository hygiene, SPDX and XML/API-23 audits.
+1. Run repository hygiene, SPDX, XML, and API-23 audits.
 2. Build the Android 6 `armeabi-v7a` APK with the pinned GeckoView AAR.
-3. Run the navigation policy unit tests.
-4. Add and verify the bundled request-blocking extension before calling the app site-locked.
-5. Test D-pad navigation, keyboard entry, session persistence and all three websites on a physical API 23 ARMv7 device.
-6. Verify Google sign-in is rejected and no external browser is launched.
+3. Run navigation and download policy unit tests.
+4. Test GitHub, ChatGPT, Claude, Google Account, Gmail, and downloads on a physical API 23 ARMv7 device.
+5. Verify that external sites are blocked and that no external browser is launched.
