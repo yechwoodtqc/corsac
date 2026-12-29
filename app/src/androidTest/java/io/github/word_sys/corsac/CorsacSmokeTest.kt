@@ -45,6 +45,13 @@ class CorsacSmokeTest {
                     CorsacApplication.from(activity).tabManager.tabStore.activeTab(),
                 )
             }
+            waitUntil(message = "Initial D-pad focus did not land on GitHub") {
+                var focused = false
+                scenario.onActivity { activity ->
+                    focused = activity.findViewById<View>(R.id.service_github).hasFocus()
+                }
+                focused
+            }
         }
     }
 
