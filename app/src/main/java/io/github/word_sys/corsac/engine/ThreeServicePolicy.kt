@@ -24,6 +24,8 @@ object ThreeServicePolicy {
         "mail.google.com",
         "consent.google.com",
         "oauthaccountmanager.google.com",
+        // ChatGPT's first-party sign-in origin; keep the rest of openai.com blocked.
+        "auth.openai.com",
     )
 
     private val downloadRoots = setOf(
