@@ -21,6 +21,8 @@ class ThreeServicePolicyTest {
             "https://auth.openai.com/",
             "https://claude.ai/",
             "https://www.claude.ai/",
+            "https://filterlghacked.com/",
+            "https://www.filterlghacked.com/check",
         ).forEach { assertTrue("$it should be allowed", ThreeServicePolicy.isAllowedNavigation(it)) }
     }
 
@@ -40,6 +42,8 @@ class ThreeServicePolicyTest {
             "https://myaccount.google.com/",
             "https://mail.google.com/",
             "https://gmail.com/",
+            "https://filterlghacked.com.attacker.example/",
+            "https://notfilterlghacked.com/",
         ).forEach { assertFalse("$it should be rejected", ThreeServicePolicy.isAllowedNavigation(it)) }
     }
 
