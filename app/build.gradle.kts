@@ -158,6 +158,12 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            // Robolectric downloads instrumented Android framework jars at test time.
+            // Use Maven Central's canonical endpoint instead of the repo1 alias in CI.
+            it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+            it.systemProperty("robolectric.dependency.repo.id", "maven-central")
+        }
     }
 
     sourceSets.getByName("main").assets.srcDir(generatedNoticesDir)
