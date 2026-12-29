@@ -528,9 +528,6 @@ class BrowserActivity :
         binding.browserToolbar.onServiceClaudeClicked = {
             loadUrlInActiveTab("https://claude.ai/")
         }
-        binding.browserToolbar.onServiceGmailClicked = {
-            loadUrlInActiveTab("https://mail.google.com/")
-        }
         binding.browserToolbar.onTabsClicked = { openTabTray() }
         binding.browserToolbar.onTabsLongClicked = { showNewContainerTabDialog() }
         binding.browserToolbar.onPinnedExtensionClicked = {
