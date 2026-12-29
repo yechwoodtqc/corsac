@@ -272,9 +272,9 @@ class SessionPool(
     }
 
     companion object {
-        const val DEFAULT_LOW_RAM_MAX_SESSIONS = 3
+        const val DEFAULT_LOW_RAM_MAX_SESSIONS = 1
         const val DEFAULT_HIGH_RAM_MAX_SESSIONS = 5
-        const val MIN_CALIBRATED_WARM_SESSIONS = 2
+        const val MIN_CALIBRATED_WARM_SESSIONS = 1
         // 3.2 GiB catches 3 GB devices such as Galaxy Note 4 (~2.76 GiB reported totalMem).
         const val LOW_RAM_THRESHOLD_BYTES = 3_435_973_836L
 
