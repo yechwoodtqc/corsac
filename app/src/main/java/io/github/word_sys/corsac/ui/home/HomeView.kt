@@ -63,7 +63,7 @@ class HomeView @JvmOverloads constructor(
         addView(title, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
 
         val subtitle = TextView(context).apply {
-            text = "Only GitHub, ChatGPT and Claude are available"
+            text = "GitHub, ChatGPT, Claude and Filter LG Hacked"
             textSize = 12f
             setTextColor(Color.rgb(174, 184, 201))
             gravity = Gravity.CENTER
@@ -74,6 +74,7 @@ class HomeView @JvmOverloads constructor(
         addServiceButton("GitHub", "github.com", "https://github.com/")
         addServiceButton("ChatGPT", "chatgpt.com", "https://chatgpt.com/")
         addServiceButton("Claude", "claude.ai", "https://claude.ai/")
+        addServiceButton("Filter LG Hacked", "filterlghacked.com", "https://filterlghacked.com/")
 
         val footer = TextView(context).apply {
             text = "Use the D-pad to choose · CENTER to open"
