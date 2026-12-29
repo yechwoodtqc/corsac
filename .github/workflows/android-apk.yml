@@ -98,3 +98,20 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      # API 35 x86_64 provides ARM translation, allowing the ARMv7 GeckoView build
+      # to run real Android instrumentation smoke tests on GitHub-hosted x64 runners.
+      - name: Run app smoke tests on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          enable-hw-keyboard: true
+          script: |
+            adb shell getprop ro.product.cpu.abilist
+            ./gradlew --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=io.github.word_sys.corsac.CorsacSmokeTest :app:connectedDebugAndroidTest
