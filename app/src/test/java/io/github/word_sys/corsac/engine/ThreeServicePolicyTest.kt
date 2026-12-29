@@ -20,6 +20,10 @@ class ThreeServicePolicyTest {
             "https://cdn.chatgpt.com/",
             "https://claude.ai/",
             "https://www.claude.ai/",
+            "https://accounts.google.com/",
+            "https://myaccount.google.com/",
+            "https://mail.google.com/",
+            "https://gmail.com/",
         ).forEach { assertTrue("$it should be allowed", ThreeServicePolicy.isAllowedNavigation(it)) }
     }
 
@@ -31,10 +35,44 @@ class ThreeServicePolicyTest {
             "https://chatgpt.com.evil.test/",
             "https://claude.ai.example/",
             "https://google.com/",
-            "https://accounts.google.com/",
+            "https://drive.google.com/",
             "https://openai.com/",
             "https://anthropic.com/",
         ).forEach { assertFalse("$it should be rejected", ThreeServicePolicy.isAllowedNavigation(it)) }
+    }
+
+    @Test
+    fun permitsDownloadsOnlyFromApprovedFileHostsAndApprovedPages() {
+        assertTrue(
+            ThreeServicePolicy.isAllowedDownload(
+                "https://release-assets.githubusercontent.com/release.apk",
+                "https://github.com/yechwoodtqc/corsac/releases",
+            ),
+        )
+        assertTrue(
+            ThreeServicePolicy.isAllowedDownload(
+                "https://files.oaiusercontent.com/file.pdf",
+                "https://chatgpt.com/",
+            ),
+        )
+        assertTrue(
+            ThreeServicePolicy.isAllowedDownload(
+                "https://mail.google.com/mail/u/0/?attid=1",
+                "https://mail.google.com/",
+            ),
+        )
+        assertFalse(
+            ThreeServicePolicy.isAllowedDownload(
+                "https://evil.example/file.apk",
+                "https://github.com/",
+            ),
+        )
+        assertFalse(
+            ThreeServicePolicy.isAllowedDownload(
+                "https://release-assets.githubusercontent.com/file.apk",
+                "https://evil.example/",
+            ),
+        )
     }
 
     @Test
