@@ -6,7 +6,7 @@ import java.util.Locale
 
 /**
  * Destination policy for the restricted Workspace app.
- * Page navigation is limited to GitHub, ChatGPT, and Claude.
+ * Page navigation is limited to GitHub, ChatGPT, Claude, and Filter LG Hacked.
  * Downloads are accepted only from known service file hosts while a permitted service
  * page is active. This is not a packet-level firewall for arbitrary page subresources.
  */
