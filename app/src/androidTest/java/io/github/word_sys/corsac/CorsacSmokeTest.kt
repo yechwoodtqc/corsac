@@ -97,10 +97,17 @@ class CorsacSmokeTest {
                     R.id.service_claude to "https://claude.ai/",
                     R.id.service_gmail to "https://mail.google.com/",
                 )
+                val serviceRow = toolbar.findViewById<View>(R.id.service_switcher)
+                assertTrue("Service row was not measured at the compact screen size", serviceRow.width > 0)
                 serviceButtons.forEach { (viewId, expectedUrl) ->
                     val button = toolbar.findViewById<View>(viewId)
                     assertNotNull("Missing service shortcut $viewId", button)
                     assertTrue("Service shortcut must be focusable", button.isFocusable)
+                    assertTrue("Service shortcut has no width at 240dp", button.width > 0)
+                    assertTrue(
+                        "Service shortcut overflows the 240dp service row",
+                        button.left >= 0 && button.right <= serviceRow.width,
+                    )
                     assertEquals(
                         "D-pad Down should enter the page from each shortcut",
                         R.id.gecko_view,
