@@ -524,9 +524,9 @@ class GeckoRuntimeManager(context: Context) {
         internal const val PREF_DOM_IPC_PROCESS_COUNT = 1
         internal const val PREF_WEB_CONTENT_ISOLATION_STRATEGY =
             GeckoRuntimeSettings.STRATEGY_ISOLATE_HIGH_VALUE
-        internal const val PREF_MEMORY_CACHE_CAPACITY_KB = 16384
-        internal const val PREF_IMAGE_SURFACE_CACHE_MAX_KB = 32768
-        internal const val PREF_MEDIA_MEMORY_CACHE_MAX_KB = 8192
+        internal const val PREF_MEMORY_CACHE_CAPACITY_KB = 8192
+        internal const val PREF_IMAGE_SURFACE_CACHE_MAX_KB = 16384
+        internal const val PREF_MEDIA_MEMORY_CACHE_MAX_KB = 4096
 
         internal val LEGACY_LOW_RAM_TUNING = EngineTuningProfile(
             domIpcProcessCount = PREF_DOM_IPC_PROCESS_COUNT,
@@ -540,8 +540,8 @@ class GeckoRuntimeManager(context: Context) {
             scrollDrivenAnimationsEnabled = false,
             diskCacheSmartSizeEnabled = false,
             diskCacheCapacityKb = 51200,
-            memoryCacheMaxEntrySizeKb = 2048,
-            imageDecodeBytesAtATime = 32768,
+            memoryCacheMaxEntrySizeKb = 1024,
+            imageDecodeBytesAtATime = 16384,
             jsBytecodeCacheStrategy = 1,
             dnsCacheEntries = 1600,
             dnsCacheExpirationSeconds = 300,
@@ -551,12 +551,12 @@ class GeckoRuntimeManager(context: Context) {
             processPrelaunchEnabled = false,
             jsGcParallelMarking = false,
             jsGcParallelMarkingThresholdMb = 16,
-            jsGcMaxParallelMarkingThreads = 2,
+            jsGcMaxParallelMarkingThreads = 1,
             jsNurseryMinKb = 256,
-            jsNurseryMaxKb = 16384,
-            styloThreads = -1,
-            canvasAcceleratedCacheSizeMb = 64,
-            canvasAcceleratedCacheItems = 2048,
+            jsNurseryMaxKb = 8192,
+            styloThreads = 2,
+            canvasAcceleratedCacheSizeMb = 16,
+            canvasAcceleratedCacheItems = 512,
         )
 
         internal val MODERN_HIGH_RAM_TUNING = EngineTuningProfile(
