@@ -338,7 +338,8 @@ class BrowserActivity :
         }
 
         override fun onNewSession(openerTabId: String, uri: String): GeckoResult<GeckoSession>? {
-            if (!ThreeServicePolicy.isAllowedNavigation(uri, activeSession?.state?.url)) return null
+            val openerUrl = tabManager.tabStore.getTab(openerTabId)?.url
+            if (!ThreeServicePolicy.isAllowedNavigation(uri, openerUrl)) return null
             val created = tabManager.openChildTabForNewSession(openerTabId, uri)
             // Defer selecting the child tab until Gecko opens the returned unopened session.
             binding.browserRoot.post {
