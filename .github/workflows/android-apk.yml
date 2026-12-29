@@ -18,6 +18,10 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    # The emulator runner disables KVM on GitHub-hosted Linux; export the
+    # software-emulation override to the entire job and all action subprocesses.
+    env:
+      ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       # This repository uses Git's SHA-256 object format. Configure init before checkout creates .git.
       - name: Configure SHA-256 Git object format
@@ -113,8 +117,6 @@ jobs:
       # to run real Android instrumentation smoke tests on GitHub-hosted x64 runners.
       - name: Run app smoke tests on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 35
           target: google_apis
