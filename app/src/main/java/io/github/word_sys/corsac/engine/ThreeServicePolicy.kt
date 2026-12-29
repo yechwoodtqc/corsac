@@ -6,7 +6,7 @@ import java.util.Locale
 
 /**
  * Destination policy for the restricted Workspace app.
- * Page navigation is limited to the requested services and Google account/Gmail.
+ * Page navigation is limited to GitHub, ChatGPT, and Claude.
  * Downloads are accepted only from known service file hosts while a permitted service
  * page is active. This is not a packet-level firewall for arbitrary page subresources.
  */
@@ -15,15 +15,6 @@ object ThreeServicePolicy {
         "github.com",
         "chatgpt.com",
         "claude.ai",
-        "gmail.com",
-    )
-
-    private val googleAccountHosts = setOf(
-        "accounts.google.com",
-        "myaccount.google.com",
-        "mail.google.com",
-        "consent.google.com",
-        "oauthaccountmanager.google.com",
     )
 
     private val serviceAuthHosts = setOf(
@@ -36,7 +27,6 @@ object ThreeServicePolicy {
         "githubassets.com",
         "oaiusercontent.com",
         "anthropicusercontent.com",
-        "googleusercontent.com",
     )
 
     private val downloadExactHosts = setOf(
@@ -44,7 +34,6 @@ object ThreeServicePolicy {
         "release-assets.githubusercontent.com",
         "files.oaiusercontent.com",
         "storage.googleapis.com",
-        "mail.google.com",
     )
 
     fun isAllowedNavigation(rawUri: String, triggerUri: String? = null): Boolean {
@@ -94,7 +83,6 @@ object ThreeServicePolicy {
 
     private fun isServiceHost(host: String): Boolean =
         isUnderAnyRoot(host, serviceRoots) ||
-            host in googleAccountHosts ||
             host in serviceAuthHosts
 
     private fun isAllowedDownloadHost(rawUri: String): Boolean {
