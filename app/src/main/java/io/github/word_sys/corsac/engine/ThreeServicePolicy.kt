@@ -24,6 +24,9 @@ object ThreeServicePolicy {
         "mail.google.com",
         "consent.google.com",
         "oauthaccountmanager.google.com",
+    )
+
+    private val serviceAuthHosts = setOf(
         // ChatGPT's first-party sign-in origin; keep the rest of openai.com blocked.
         "auth.openai.com",
     )
@@ -51,7 +54,7 @@ object ThreeServicePolicy {
         "mail.google.com",
     )
 
-    fun isAllowedNavigation(rawUri: String): Boolean {
+    fun isAllowedNavigation(rawUri: String, triggerUri: String? = null): Boolean {
         val uri = runCatching { Uri.parse(rawUri) }.getOrNull() ?: return false
         val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return false
         if (scheme == "about") {
@@ -65,23 +68,40 @@ object ThreeServicePolicy {
         }
         if (!isSecureWebUri(uri)) return false
         val host = normalizedHost(uri) ?: return false
-        return isUnderAnyRoot(host, serviceRoots) || host in googleAccountHosts
+        if (isUnderAnyRoot(host, serviceRoots) || host in googleAccountHosts || host in serviceAuthHosts) {
+            return true
+        }
+
+        // A service page may open or redirect to its own file-delivery hosts. Keep this
+        // exception tied to an approved origin instead of globally allowing those hosts.
+        val approvedTrigger = triggerUri?.let { source ->
+            isAllowedNavigation(source) || isAllowedDownloadHost(source)
+        } == true
+        return approvedTrigger && isAllowedDownloadHost(rawUri)
     }
 
     fun isAllowedDownload(rawUri: String, activePageUri: String?): Boolean {
         if (rawUri.startsWith("data:", ignoreCase = true)) {
             return activePageUri?.let(::isAllowedNavigation) == true
         }
-        val uri = runCatching { Uri.parse(rawUri) }.getOrNull() ?: return false
-        if (!isSecureWebUri(uri)) return false
-        val host = normalizedHost(uri) ?: return false
-        val activeAllowed = activePageUri?.let(::isAllowedNavigation) == true
-        return activeAllowed && (host in downloadExactHosts || isUnderAnyRoot(host, downloadRoots))
+        val activeAllowed = activePageUri?.let { page ->
+            isAllowedNavigation(page) || isAllowedDownloadHost(page)
+        } == true
+        return activeAllowed && isAllowedDownloadHost(rawUri)
     }
 
     fun isAllowedServiceHost(host: String?): Boolean {
         val normalized = host?.lowercase(Locale.ROOT)?.trimEnd('.') ?: return false
-        return isUnderAnyRoot(normalized, serviceRoots) || normalized in googleAccountHosts
+        return isUnderAnyRoot(normalized, serviceRoots) ||
+            normalized in googleAccountHosts ||
+            normalized in serviceAuthHosts
+    }
+
+    private fun isAllowedDownloadHost(rawUri: String): Boolean {
+        val uri = runCatching { Uri.parse(rawUri) }.getOrNull() ?: return false
+        if (!isSecureWebUri(uri)) return false
+        val host = normalizedHost(uri) ?: return false
+        return host in downloadExactHosts || isUnderAnyRoot(host, downloadRoots)
     }
 
     private fun isSecureWebUri(uri: Uri): Boolean {
