@@ -92,12 +92,23 @@ jobs:
           retention-days: 14
 
       - name: Upload debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: workspace-api23-armv7-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Upload lint report when checks fail
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: workspace-lint-diagnostics
+          path: |
+            app/build/reports/lint-results-debug.html
+            app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+          if-no-files-found: ignore
+          retention-days: 7
 
       # API 35 x86_64 provides ARM translation, allowing the ARMv7 GeckoView build
       # to run real Android instrumentation smoke tests on GitHub-hosted x64 runners.
