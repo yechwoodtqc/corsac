@@ -235,6 +235,10 @@ class GeckoRuntimeManager(context: Context) {
             )
             val builder = GeckoRuntimeSettings.Builder()
                 .configFilePath(configFile.absolutePath)
+                // Import user-installed Android CA certificates so Gecko can trust
+                // certificates the phone already trusts (e.g. custom CA installations).
+                // This keeps normal TLS hostname, validity, and chain verification enabled.
+                .enterpriseRootsEnabled(true)
                 .javaScriptEnabled(true)
                 .extensionsProcessEnabled(true)
                 .extensionsWebAPIEnabled(true)
