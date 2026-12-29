@@ -63,6 +63,7 @@ class BrowserToolbarView @JvmOverloads constructor(
     var onServiceGithubClicked: (() -> Unit)? = null
     var onServiceChatGptClicked: (() -> Unit)? = null
     var onServiceClaudeClicked: (() -> Unit)? = null
+    var onServiceGmailClicked: (() -> Unit)? = null
 
     private var isPrivateMode = false
     private var hasAppliedPrivateMode = false
@@ -128,9 +129,11 @@ class BrowserToolbarView @JvmOverloads constructor(
         binding.serviceGithub.setOnClickListener { onServiceGithubClicked?.invoke() }
         binding.serviceChatgpt.setOnClickListener { onServiceChatGptClicked?.invoke() }
         binding.serviceClaude.setOnClickListener { onServiceClaudeClicked?.invoke() }
+        binding.serviceGmail.setOnClickListener { onServiceGmailClicked?.invoke() }
         styleServiceButton(binding.serviceGithub)
         styleServiceButton(binding.serviceChatgpt)
         styleServiceButton(binding.serviceClaude)
+        styleServiceButton(binding.serviceGmail)
 
         setPrivateMode(false)
     }
