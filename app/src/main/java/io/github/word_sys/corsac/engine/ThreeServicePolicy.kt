@@ -66,16 +66,13 @@ object ThreeServicePolicy {
             return uri.authority.equals("android", ignoreCase = true) &&
                 uri.path == "/assets/error.html"
         }
-        if (!isSecureWebUri(uri)) return false
-        val host = normalizedHost(uri) ?: return false
-        if (isUnderAnyRoot(host, serviceRoots) || host in googleAccountHosts || host in serviceAuthHosts) {
-            return true
-        }
+        if (isAllowedServicePage(rawUri)) return true
 
         // A service page may open or redirect to its own file-delivery hosts. Keep this
-        // exception tied to an approved origin instead of globally allowing those hosts.
+        // exception tied to an approved HTTPS service origin instead of globally allowing
+        // file hosts or treating the local home/error page as a trusted origin.
         val approvedTrigger = triggerUri?.let { source ->
-            isAllowedNavigation(source) || isAllowedDownloadHost(source)
+            isAllowedServicePage(source) || isAllowedDownloadHost(source)
         } == true
         return approvedTrigger && isAllowedDownloadHost(rawUri)
     }
@@ -85,17 +82,27 @@ object ThreeServicePolicy {
             return activePageUri?.let(::isAllowedNavigation) == true
         }
         val activeAllowed = activePageUri?.let { page ->
-            isAllowedNavigation(page) || isAllowedDownloadHost(page)
+            isAllowedServicePage(page) || isAllowedDownloadHost(page)
         } == true
         return activeAllowed && isAllowedDownloadHost(rawUri)
     }
 
     fun isAllowedServiceHost(host: String?): Boolean {
         val normalized = host?.lowercase(Locale.ROOT)?.trimEnd('.') ?: return false
-        return isUnderAnyRoot(normalized, serviceRoots) ||
-            normalized in googleAccountHosts ||
-            normalized in serviceAuthHosts
+        return isServiceHost(normalized)
     }
+
+    private fun isAllowedServicePage(rawUri: String): Boolean {
+        val uri = runCatching { Uri.parse(rawUri) }.getOrNull() ?: return false
+        if (!isSecureWebUri(uri)) return false
+        val host = normalizedHost(uri) ?: return false
+        return isServiceHost(host)
+    }
+
+    private fun isServiceHost(host: String): Boolean =
+        isUnderAnyRoot(host, serviceRoots) ||
+            host in googleAccountHosts ||
+            host in serviceAuthHosts
 
     private fun isAllowedDownloadHost(rawUri: String): Boolean {
         val uri = runCatching { Uri.parse(rawUri) }.getOrNull() ?: return false
