@@ -46,6 +46,7 @@ object ThreeServicePolicy {
         "release-assets.githubusercontent.com",
         "files.oaiusercontent.com",
         "storage.googleapis.com",
+        "mail.google.com",
     )
 
     fun isAllowedNavigation(rawUri: String): Boolean {
