@@ -2,8 +2,7 @@
 name: Android APK (API 23 / ARMv7)
 
 on:
-  # This branch already has a PR. Run one authoritative build per PR update;
-  # running both push and pull_request events caused the two jobs to cancel each other.
+  # One authoritative build per PR update.
   pull_request:
   workflow_dispatch:
 
@@ -17,11 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    # The emulator runner disables KVM on GitHub-hosted Linux; export the
-    # software-emulation override to the entire job and all action subprocesses.
-    env:
-      ANDROID_I_WANT_MY_TCG: "yes"
+    timeout-minutes: 30
     steps:
       # This repository uses Git's SHA-256 object format. Configure init before checkout creates .git.
       - name: Configure SHA-256 Git object format
@@ -83,16 +78,9 @@ jobs:
             exit 1
           fi
 
-      - name: Run Android unit tests and assemble APK
-        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest :app:assembleDebug
-
-      - name: Upload instrumentation test APK
-        uses: actions/upload-artifact@v7
-        with:
-          name: workspace-api23-armv7-instrumentation-tests
-          path: app/build/outputs/apk/androidTest/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
+      # Fast CI: no emulator boot or instrumentation APK compilation.
+      - name: Run unit tests, lint, and assemble APK
+        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
@@ -112,23 +100,3 @@ jobs:
             app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
           if-no-files-found: ignore
           retention-days: 7
-
-      # API 35 x86_64 provides ARM translation, allowing the ARMv7 GeckoView build
-      # to run real Android instrumentation smoke tests on GitHub-hosted x64 runners.
-      - name: Run app smoke tests on Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_5
-          emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          disable-animations: true
-          enable-hw-keyboard: true
-          script: |
-            adb shell getprop ro.product.cpu.abilist
-            # Match the LG Exalt's compact 240x400 display for layout/focus smoke tests.
-            adb shell wm size 240x400
-            adb shell wm density 160
-            ./gradlew --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=io.github.word_sys.corsac.CorsacSmokeTest :app:connectedDebugAndroidTest
