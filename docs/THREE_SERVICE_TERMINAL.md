@@ -6,7 +6,7 @@ Workspace is a D-pad-first GeckoView app for the following destinations:
 - ChatGPT: `https://chatgpt.com/`
 - Claude: `https://claude.ai/`
 
-The fixed top row has exactly three direct shortcuts: GitHub, ChatGPT, and Claude. ChatGPT's first-party `auth.openai.com` sign-in origin is also allowed; unrelated Google and other OpenAI destinations remain blocked.
+The home screen has four direct shortcuts: GitHub, ChatGPT, Claude, and Filter LG Hacked. ChatGPT's first-party `auth.openai.com` sign-in origin is also allowed; unrelated Google and other OpenAI destinations remain blocked.
 
 ## Navigation and downloads
 
