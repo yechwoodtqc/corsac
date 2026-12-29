@@ -32,17 +32,10 @@ object ThreeServicePolicy {
     )
 
     private val downloadRoots = setOf(
-        "github.com",
         "githubusercontent.com",
         "githubassets.com",
-        "codeload.github.com",
-        "chatgpt.com",
         "oaiusercontent.com",
-        "openai.com",
-        "claude.ai",
-        "anthropic.com",
         "anthropicusercontent.com",
-        "gmail.com",
         "googleusercontent.com",
     )
 
@@ -108,7 +101,9 @@ object ThreeServicePolicy {
         val uri = runCatching { Uri.parse(rawUri) }.getOrNull() ?: return false
         if (!isSecureWebUri(uri)) return false
         val host = normalizedHost(uri) ?: return false
-        return host in downloadExactHosts || isUnderAnyRoot(host, downloadRoots)
+        return host in downloadExactHosts ||
+            isUnderAnyRoot(host, downloadRoots) ||
+            isUnderAnyRoot(host, serviceRoots)
     }
 
     private fun isSecureWebUri(uri: Uri): Boolean {
