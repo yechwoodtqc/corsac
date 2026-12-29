@@ -108,6 +108,18 @@ class ThreeServicePolicyTest {
                 "https://evil.example/",
             ),
         )
+        assertTrue(
+            ThreeServicePolicy.isAllowedDownload(
+                "data:application/pdf;base64,SGVsbG8=",
+                "https://chatgpt.com/",
+            ),
+        )
+        assertFalse(
+            ThreeServicePolicy.isAllowedDownload(
+                "data:application/pdf;base64,SGVsbG8=",
+                "about:home",
+            ),
+        )
     }
 
     @Test
