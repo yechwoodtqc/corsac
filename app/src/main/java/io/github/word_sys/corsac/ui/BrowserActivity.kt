@@ -324,6 +324,9 @@ class BrowserActivity :
         override fun isNavigationAllowed(uri: String): Boolean =
             ThreeServicePolicy.isAllowedNavigation(uri)
 
+        override fun isNavigationAllowed(uri: String, triggerUri: String?, isRedirect: Boolean): Boolean =
+            ThreeServicePolicy.isAllowedNavigation(uri, triggerUri)
+
         override fun onResolveAllowJavascript(url: String): Boolean {
             val app = CorsacApplication.from(this@BrowserActivity)
             val isPrivate = activeSession?.isPrivate == true
@@ -335,7 +338,7 @@ class BrowserActivity :
         }
 
         override fun onNewSession(openerTabId: String, uri: String): GeckoResult<GeckoSession>? {
-            if (!ThreeServicePolicy.isAllowedNavigation(uri)) return null
+            if (!ThreeServicePolicy.isAllowedNavigation(uri, activeSession?.state?.url)) return null
             val created = tabManager.openChildTabForNewSession(openerTabId, uri)
             // Defer selecting the child tab until Gecko opens the returned unopened session.
             binding.browserRoot.post {
