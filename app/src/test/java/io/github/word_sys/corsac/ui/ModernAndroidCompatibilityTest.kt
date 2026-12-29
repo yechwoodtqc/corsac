@@ -48,24 +48,30 @@ class ModernAndroidCompatibilityTest {
         val androidNs = "http://schemas.android.com/apk/res/android"
         val tags = listOf("activity", "service", "receiver", "provider")
 
-        var count = 0
+        val componentNames = mutableSetOf<String>()
         for (tag in tags) {
             val nodes = doc.getElementsByTagName(tag)
             for (i in 0 until nodes.length) {
                 val elem = nodes.item(i)
                 val name = elem.attributes.getNamedItemNS(androidNs, "name")?.nodeValue
                 val exported = elem.attributes.getNamedItemNS(androidNs, "exported")?.nodeValue
+                assertNotNull("Component <$tag> missing android:name", name)
                 assertNotNull("Component <$tag name='$name'> missing android:exported", exported)
                 assertTrue(
                     "Component <$tag name='$name'> invalid android:exported='$exported'",
                     exported == "true" || exported == "false",
                 )
-                count++
+                componentNames += "$tag:$name"
             }
         }
-        assertTrue(
-            "Expected the launcher activity, Settings activity, and FileProvider to be checked",
-            count >= 3,
+        assertEquals(
+            "The restricted app should expose only its launcher, internal Settings activity, and FileProvider",
+            setOf(
+                "activity:.ui.BrowserActivity",
+                "activity:.ui.settings.SettingsActivity",
+                "provider:androidx.core.content.FileProvider",
+            ),
+            componentNames,
         )
     }
 
