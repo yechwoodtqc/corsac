@@ -10,7 +10,7 @@ The home screen has four direct shortcuts: GitHub, ChatGPT, Claude, and Filter L
 
 ## Navigation and downloads
 
-Top-level HTTPS navigation is limited to GitHub, ChatGPT, Claude, and the explicitly required first-party ChatGPT sign-in origin. Google/Gmail and unrelated top-level sites are denied. HTTP, arbitrary schemes, nonstandard ports, credential-bearing URLs, and lookalike hosts are also denied.
+Top-level HTTPS navigation is limited to GitHub, ChatGPT, Claude, Filter LG Hacked, and the explicitly required first-party ChatGPT sign-in origin. Google/Gmail and unrelated top-level sites are denied. HTTP, arbitrary schemes, nonstandard ports, credential-bearing URLs, and lookalike hosts are also denied.
 
 Downloads are enabled again. The app accepts download responses only when they come from an approved file host and the active page is one of the approved services. File-host top-level requests and redirects are also accepted only when their triggering origin is an approved service page (or an already-approved file host in the same delivery chain); the file hosts are not globally whitelisted for direct navigation. This covers GitHub release assets, ChatGPT file links, and Claude/Anthropic file hosts. Android 6 storage permission is requested when required, and the existing download manager saves files to Downloads. Extension installs remain disabled.
 
