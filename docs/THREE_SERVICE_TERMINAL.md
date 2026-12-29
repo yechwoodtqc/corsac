@@ -7,6 +7,8 @@ Workspace is a D-pad-first GeckoView app for the following destinations:
 - Claude: `https://claude.ai/`
 - Google Account sign-in and Gmail: `accounts.google.com`, `myaccount.google.com`, and `mail.google.com`
 
+The fixed top row has direct GitHub, ChatGPT, Claude, and Gmail shortcuts. ChatGPT's first-party `auth.openai.com` sign-in origin is also allowed; other OpenAI destinations remain blocked.
+
 ## Navigation and downloads
 
 Top-level HTTPS navigation is limited to the three requested services, Gmail, and the Google account sign-in pages needed to access Gmail. Unrelated Google products such as Drive are not included as allowed destinations. HTTP, arbitrary schemes, nonstandard ports, credential-bearing URLs, lookalike hosts, and unrelated top-level sites are denied.
