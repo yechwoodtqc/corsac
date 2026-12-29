@@ -21,10 +21,6 @@ class ThreeServicePolicyTest {
             "https://auth.openai.com/",
             "https://claude.ai/",
             "https://www.claude.ai/",
-            "https://accounts.google.com/",
-            "https://myaccount.google.com/",
-            "https://mail.google.com/",
-            "https://gmail.com/",
         ).forEach { assertTrue("$it should be allowed", ThreeServicePolicy.isAllowedNavigation(it)) }
     }
 
@@ -40,6 +36,10 @@ class ThreeServicePolicyTest {
             "https://openai.com/",
             "https://platform.openai.com/",
             "https://anthropic.com/",
+            "https://accounts.google.com/",
+            "https://myaccount.google.com/",
+            "https://mail.google.com/",
+            "https://gmail.com/",
         ).forEach { assertFalse("$it should be rejected", ThreeServicePolicy.isAllowedNavigation(it)) }
     }
 
@@ -106,12 +106,6 @@ class ThreeServicePolicyTest {
             ThreeServicePolicy.isAllowedDownload(
                 "https://files.oaiusercontent.com/file.pdf",
                 "https://chatgpt.com/",
-            ),
-        )
-        assertTrue(
-            ThreeServicePolicy.isAllowedDownload(
-                "https://mail.google.com/mail/u/0/?attid=1",
-                "https://mail.google.com/",
             ),
         )
         assertFalse(
