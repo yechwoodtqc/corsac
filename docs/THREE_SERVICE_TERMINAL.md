@@ -25,5 +25,5 @@ The GeckoSession navigation delegate restricts document navigations and redirect
 1. Run repository hygiene, SPDX, XML, and API-23 audits.
 2. Build the Android 6 `armeabi-v7a` APK with the pinned GeckoView AAR.
 3. Run navigation and download policy unit tests.
-4. Test GitHub, ChatGPT, Claude, and downloads on a physical API 23 ARMv7 device.
+4. Test GitHub, ChatGPT, Claude, Filter LG Hacked, and downloads on a physical API 23 ARMv7 device.
 5. Verify that external sites are blocked and that no external browser is launched.
