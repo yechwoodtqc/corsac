@@ -145,7 +145,7 @@ class BrowserToolbarView @JvmOverloads constructor(
                 cornerRadius = 7f * density
                 setColor(if (focused) chromeAccentColor else Color.TRANSPARENT)
                 setStroke(
-                    (if (focused) 2f else 1f) * density,
+                    ((if (focused) 2f else 1f) * density).toInt().coerceAtLeast(1),
                     if (focused) chromeOnAccentColor else secondaryTint,
                 )
             }
