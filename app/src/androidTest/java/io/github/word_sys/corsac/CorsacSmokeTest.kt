@@ -47,6 +47,38 @@ class CorsacSmokeTest {
     }
 
     @Test
+    fun fourServiceShortcutsAreDpadReachableAndLoadTheirApprovedHomePages() {
+        ActivityScenario.launch(BrowserActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val app = CorsacApplication.from(activity)
+                val toolbar = activity.findViewById<View>(R.id.browser_toolbar)
+                val serviceButtons = listOf(
+                    R.id.service_github to "https://github.com/",
+                    R.id.service_chatgpt to "https://chatgpt.com/",
+                    R.id.service_claude to "https://claude.ai/",
+                    R.id.service_gmail to "https://mail.google.com/",
+                )
+                serviceButtons.forEach { (viewId, expectedUrl) ->
+                    val button = toolbar.findViewById<View>(viewId)
+                    assertNotNull("Missing service shortcut $viewId", button)
+                    assertTrue("Service shortcut must be focusable", button.isFocusable)
+                    assertEquals(
+                        "D-pad Down should enter the page from each shortcut",
+                        R.id.gecko_view,
+                        button.nextFocusDownId,
+                    )
+                    button.performClick()
+                    assertEquals(
+                        "Shortcut should open only its configured service",
+                        expectedUrl,
+                        app.tabManager.tabStore.activeTab()?.url,
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
     fun awesomeScreenOpensAndClosesOnBack() {
         ActivityScenario.launch(BrowserActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
