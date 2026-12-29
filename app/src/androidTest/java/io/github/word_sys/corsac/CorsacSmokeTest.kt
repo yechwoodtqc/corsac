@@ -110,6 +110,7 @@ class CorsacSmokeTest {
                     val button = toolbar.findViewById<View>(viewId)
                     assertNotNull("Missing service shortcut $viewId", button)
                     assertTrue("Service shortcut must be focusable", button.isFocusable)
+                    assertTrue("Service shortcut must accept initial focus", button.isFocusableInTouchMode)
                     assertTrue("Service shortcut has no width at 240dp", button.width > 0)
                     assertTrue(
                         "Service shortcut overflows the 240dp service row",
