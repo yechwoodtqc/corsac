@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 package io.github.word_sys.corsac
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
 import android.view.View
@@ -44,6 +46,22 @@ class CorsacSmokeTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun appDoesNotRegisterAsExternalBrowserOrCustomTabsProvider() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com/"))
+        val resolvesToThisApp = context.packageManager
+            .queryIntentActivities(webIntent, 0)
+            .any { it.activityInfo.packageName == context.packageName }
+        assertFalse("The restricted app must not register as a general web browser", resolvesToThisApp)
+
+        val customTabsIntent = Intent("android.support.customtabs.action.CustomTabsService")
+        val exposesCustomTabs = context.packageManager
+            .queryIntentServices(customTabsIntent, 0)
+            .any { it.serviceInfo.packageName == context.packageName }
+        assertFalse("The restricted app must not expose an external Custom Tabs entry point", exposesCustomTabs)
     }
 
     @Test
