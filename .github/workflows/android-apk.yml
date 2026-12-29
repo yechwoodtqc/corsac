@@ -2,17 +2,16 @@
 name: Android APK (API 23 / ARMv7)
 
 on:
+  # This branch already has a PR. Run one authoritative build per PR update;
+  # running both push and pull_request events caused the two jobs to cancel each other.
   pull_request:
-  push:
-    branches:
-      - feature/three-service-terminal
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: android-apk-${{ github.event.pull_request.head.sha || github.sha }}
+  group: android-apk-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
