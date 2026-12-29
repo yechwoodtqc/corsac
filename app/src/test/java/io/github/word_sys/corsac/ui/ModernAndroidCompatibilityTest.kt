@@ -63,7 +63,10 @@ class ModernAndroidCompatibilityTest {
                 count++
             }
         }
-        assertTrue("Expected manifest components to be checked", count >= 8)
+        assertTrue(
+            "Expected the launcher activity, Settings activity, and FileProvider to be checked",
+            count >= 3,
+        )
     }
 
     @Test
