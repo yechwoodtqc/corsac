@@ -114,4 +114,7 @@ jobs:
           enable-hw-keyboard: true
           script: |
             adb shell getprop ro.product.cpu.abilist
+            # Match the LG Exalt's compact 240x400 display for layout/focus smoke tests.
+            adb shell wm size 240x400
+            adb shell wm density 160
             ./gradlew --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=io.github.word_sys.corsac.CorsacSmokeTest :app:connectedDebugAndroidTest
