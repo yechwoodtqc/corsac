@@ -44,6 +44,39 @@ class ThreeServicePolicyTest {
     }
 
     @Test
+    fun permitsFileHostNavigationOnlyWhenTriggeredByAnApprovedService() {
+        assertTrue(
+            ThreeServicePolicy.isAllowedNavigation(
+                "https://release-assets.githubusercontent.com/release.apk",
+                "https://github.com/yechwoodtqc/corsac/releases",
+            ),
+        )
+        assertTrue(
+            ThreeServicePolicy.isAllowedNavigation(
+                "https://files.oaiusercontent.com/file.pdf",
+                "https://chatgpt.com/",
+            ),
+        )
+        assertFalse(
+            ThreeServicePolicy.isAllowedNavigation(
+                "https://release-assets.githubusercontent.com/release.apk",
+            ),
+        )
+        assertFalse(
+            ThreeServicePolicy.isAllowedNavigation(
+                "https://release-assets.githubusercontent.com/release.apk",
+                "about:home",
+            ),
+        )
+        assertFalse(
+            ThreeServicePolicy.isAllowedNavigation(
+                "https://evil.example/file.apk",
+                "https://github.com/",
+            ),
+        )
+    }
+
+    @Test
     fun permitsDownloadsOnlyFromApprovedFileHostsAndApprovedPages() {
         assertTrue(
             ThreeServicePolicy.isAllowedDownload(
