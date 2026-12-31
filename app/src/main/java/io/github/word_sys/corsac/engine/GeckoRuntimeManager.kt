@@ -745,6 +745,10 @@ class GeckoRuntimeManager(context: Context) {
             return "prefs:\n" +
                 "  security.chrome_baseline_csp.enabled: false\n" +
                 "  pdfjs.disabled: false\n" +
+                // Make the entire DOM keyboard-focusable, not only links and text inputs.
+                "  accessibility.tabfocus: 7\n" +
+                "  browser.display.focus_ring_on_anything: true\n" +
+                "  browser.display.focus_ring_width: 2\n" +
                 "  dom.ipc.processCount: ${tuning.domIpcProcessCount}\n" +
                 "  dom.ipc.processPrelaunch.enabled: ${tuning.processPrelaunchEnabled}\n" +
                 "  fission.webContentIsolationStrategy: ${tuning.webContentIsolationStrategy}\n" +
