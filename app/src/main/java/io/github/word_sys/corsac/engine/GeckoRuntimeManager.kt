@@ -60,6 +60,7 @@ class GeckoRuntimeManager(context: Context) {
         val styloThreads: Int = -1,
         val canvasAcceleratedCacheSizeMb: Int = 64,
         val canvasAcceleratedCacheItems: Int = 2048,
+        val canvasAccelerationEnabled: Boolean = true,
         val jsSelfHostedCache: Boolean = false,
         val jsBaselineOffthreadStrategy: Int = 2,
     )
@@ -555,8 +556,11 @@ class GeckoRuntimeManager(context: Context) {
             jsNurseryMinKb = 256,
             jsNurseryMaxKb = 8192,
             styloThreads = 2,
-            canvasAcceleratedCacheSizeMb = 16,
-            canvasAcceleratedCacheItems = 512,
+            canvasAcceleratedCacheSizeMb = 0,
+            canvasAcceleratedCacheItems = 0,
+            // Older Android 6 GPUs can hard-lock during accelerated canvas presentation.
+            // Keep canvas APIs available but use Gecko's software rendering path.
+            canvasAccelerationEnabled = false,
         )
 
         internal val MODERN_HIGH_RAM_TUNING = EngineTuningProfile(
@@ -778,8 +782,8 @@ class GeckoRuntimeManager(context: Context) {
                 "  javascript.options.mem.nursery.min_kb: ${tuning.jsNurseryMinKb}\n" +
                 "  javascript.options.mem.nursery.max_kb: ${tuning.jsNurseryMaxKb}\n" +
                 "  layout.css.stylo-threads: ${tuning.styloThreads}\n" +
-                "  gfx.canvas.accelerated: true\n" +
-                "  gfx.canvas.accelerated.async-present: true\n" +
+                "  gfx.canvas.accelerated: ${tuning.canvasAccelerationEnabled}\n" +
+                "  gfx.canvas.accelerated.async-present: ${tuning.canvasAccelerationEnabled}\n" +
                 "  gfx.canvas.accelerated.cache-size: ${tuning.canvasAcceleratedCacheSizeMb}\n" +
                 "  gfx.canvas.accelerated.cache-items: ${tuning.canvasAcceleratedCacheItems}\n" +
                 proxyBlock +
