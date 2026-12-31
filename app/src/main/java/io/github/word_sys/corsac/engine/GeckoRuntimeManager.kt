@@ -60,6 +60,7 @@ class GeckoRuntimeManager(context: Context) {
         val styloThreads: Int = -1,
         val canvasAcceleratedCacheSizeMb: Int = 64,
         val canvasAcceleratedCacheItems: Int = 2048,
+        val canvasAccelerationEnabled: Boolean = true,
         val jsSelfHostedCache: Boolean = false,
         val jsBaselineOffthreadStrategy: Int = 2,
     )
@@ -235,6 +236,10 @@ class GeckoRuntimeManager(context: Context) {
             )
             val builder = GeckoRuntimeSettings.Builder()
                 .configFilePath(configFile.absolutePath)
+                // Import user-installed Android CA certificates so Gecko can trust
+                // certificates the phone already trusts (e.g. custom CA installations).
+                // This keeps normal TLS hostname, validity, and chain verification enabled.
+                .enterpriseRootsEnabled(true)
                 .javaScriptEnabled(true)
                 .extensionsProcessEnabled(true)
                 .extensionsWebAPIEnabled(true)
@@ -520,9 +525,9 @@ class GeckoRuntimeManager(context: Context) {
         internal const val PREF_DOM_IPC_PROCESS_COUNT = 1
         internal const val PREF_WEB_CONTENT_ISOLATION_STRATEGY =
             GeckoRuntimeSettings.STRATEGY_ISOLATE_HIGH_VALUE
-        internal const val PREF_MEMORY_CACHE_CAPACITY_KB = 16384
-        internal const val PREF_IMAGE_SURFACE_CACHE_MAX_KB = 32768
-        internal const val PREF_MEDIA_MEMORY_CACHE_MAX_KB = 8192
+        internal const val PREF_MEMORY_CACHE_CAPACITY_KB = 8192
+        internal const val PREF_IMAGE_SURFACE_CACHE_MAX_KB = 16384
+        internal const val PREF_MEDIA_MEMORY_CACHE_MAX_KB = 4096
 
         internal val LEGACY_LOW_RAM_TUNING = EngineTuningProfile(
             domIpcProcessCount = PREF_DOM_IPC_PROCESS_COUNT,
@@ -536,8 +541,8 @@ class GeckoRuntimeManager(context: Context) {
             scrollDrivenAnimationsEnabled = false,
             diskCacheSmartSizeEnabled = false,
             diskCacheCapacityKb = 51200,
-            memoryCacheMaxEntrySizeKb = 2048,
-            imageDecodeBytesAtATime = 32768,
+            memoryCacheMaxEntrySizeKb = 1024,
+            imageDecodeBytesAtATime = 16384,
             jsBytecodeCacheStrategy = 1,
             dnsCacheEntries = 1600,
             dnsCacheExpirationSeconds = 300,
@@ -547,12 +552,15 @@ class GeckoRuntimeManager(context: Context) {
             processPrelaunchEnabled = false,
             jsGcParallelMarking = false,
             jsGcParallelMarkingThresholdMb = 16,
-            jsGcMaxParallelMarkingThreads = 2,
+            jsGcMaxParallelMarkingThreads = 1,
             jsNurseryMinKb = 256,
-            jsNurseryMaxKb = 16384,
-            styloThreads = -1,
-            canvasAcceleratedCacheSizeMb = 64,
-            canvasAcceleratedCacheItems = 2048,
+            jsNurseryMaxKb = 8192,
+            styloThreads = 2,
+            canvasAcceleratedCacheSizeMb = 0,
+            canvasAcceleratedCacheItems = 0,
+            // Older Android 6 GPUs can hard-lock during accelerated canvas presentation.
+            // Keep canvas APIs available but use Gecko's software rendering path.
+            canvasAccelerationEnabled = false,
         )
 
         internal val MODERN_HIGH_RAM_TUNING = EngineTuningProfile(
@@ -737,6 +745,10 @@ class GeckoRuntimeManager(context: Context) {
             return "prefs:\n" +
                 "  security.chrome_baseline_csp.enabled: false\n" +
                 "  pdfjs.disabled: false\n" +
+                // Make the entire DOM keyboard-focusable, not only links and text inputs.
+                "  accessibility.tabfocus: 7\n" +
+                "  browser.display.focus_ring_on_anything: true\n" +
+                "  browser.display.focus_ring_width: 2\n" +
                 "  dom.ipc.processCount: ${tuning.domIpcProcessCount}\n" +
                 "  dom.ipc.processPrelaunch.enabled: ${tuning.processPrelaunchEnabled}\n" +
                 "  fission.webContentIsolationStrategy: ${tuning.webContentIsolationStrategy}\n" +
@@ -774,8 +786,8 @@ class GeckoRuntimeManager(context: Context) {
                 "  javascript.options.mem.nursery.min_kb: ${tuning.jsNurseryMinKb}\n" +
                 "  javascript.options.mem.nursery.max_kb: ${tuning.jsNurseryMaxKb}\n" +
                 "  layout.css.stylo-threads: ${tuning.styloThreads}\n" +
-                "  gfx.canvas.accelerated: true\n" +
-                "  gfx.canvas.accelerated.async-present: true\n" +
+                "  gfx.canvas.accelerated: ${tuning.canvasAccelerationEnabled}\n" +
+                "  gfx.canvas.accelerated.async-present: ${tuning.canvasAccelerationEnabled}\n" +
                 "  gfx.canvas.accelerated.cache-size: ${tuning.canvasAcceleratedCacheSizeMb}\n" +
                 "  gfx.canvas.accelerated.cache-items: ${tuning.canvasAcceleratedCacheItems}\n" +
                 proxyBlock +

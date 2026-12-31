@@ -24,6 +24,9 @@ class SessionNavigationDelegate(
         fun onNewSession(openerTabId: String, uri: String): GeckoResult<GeckoSession>? = null
         fun onLocationChanged(url: String, hasUserGesture: Boolean) {}
         fun onResolveAllowJavascript(url: String): Boolean? = null
+        fun isNavigationAllowed(uri: String): Boolean? = null
+        fun isNavigationAllowed(uri: String, triggerUri: String?, isRedirect: Boolean): Boolean? =
+            isNavigationAllowed(uri)
     }
 
     override fun onLocationChange(
@@ -63,6 +66,9 @@ class SessionNavigationDelegate(
         request: GeckoSession.NavigationDelegate.LoadRequest,
     ): GeckoResult<AllowOrDeny> {
         val scheme = Uri.parse(request.uri).scheme?.lowercase(Locale.ROOT)
+        if (listenerProvider()?.isNavigationAllowed(request.uri, request.triggerUri, request.isRedirect) == false) {
+            return GeckoResult.fromValue(AllowOrDeny.DENY)
+        }
         if (scheme == "about" || isAboutAddonsUri(request.uri)) {
             val handled = listenerProvider()?.onInternalAboutUri(request.uri) == true
             return GeckoResult.fromValue(if (handled) AllowOrDeny.DENY else AllowOrDeny.ALLOW)

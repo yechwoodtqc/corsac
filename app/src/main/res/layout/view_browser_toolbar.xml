@@ -14,6 +14,7 @@
 
         <LinearLayout
             android:id="@+id/url_pill"
+            android:visibility="gone"
             android:layout_width="0dp"
             android:layout_height="@dimen/url_bar_height"
             android:layout_weight="1"
@@ -92,8 +93,73 @@
                 app:srcCompat="@drawable/ic_reload" />
         </LinearLayout>
 
+        <LinearLayout
+            android:id="@+id/service_switcher"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:weightSum="3">
+
+            <TextView
+                android:id="@+id/service_github"
+                android:nextFocusDown="@id/gecko_view"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_sharp_ripple"
+                android:clickable="true"
+                android:contentDescription="Open GitHub"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:gravity="center"
+                android:singleLine="true"
+                android:text="GitHub"
+                android:textColor="?attr/corsacChromeTextPrimary"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/service_chatgpt"
+                android:nextFocusDown="@id/gecko_view"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_sharp_ripple"
+                android:clickable="true"
+                android:contentDescription="Open ChatGPT"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:gravity="center"
+                android:singleLine="true"
+                android:text="ChatGPT"
+                android:textColor="?attr/corsacChromeTextPrimary"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/service_claude"
+                android:nextFocusDown="@id/gecko_view"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_sharp_ripple"
+                android:clickable="true"
+                android:contentDescription="Open Claude"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
+                android:gravity="center"
+                android:singleLine="true"
+                android:text="Claude"
+                android:textColor="?attr/corsacChromeTextPrimary"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
         <FrameLayout
             android:id="@+id/btn_tabs"
+            android:visibility="gone"
             android:layout_width="@dimen/touch_target_min"
             android:layout_height="@dimen/touch_target_min"
             android:background="@drawable/bg_sharp_ripple"
@@ -117,13 +183,13 @@
 
         <FrameLayout
             android:id="@+id/btn_pinned_extension"
+            android:visibility="gone"
             android:layout_width="@dimen/touch_target_min"
             android:layout_height="@dimen/touch_target_min"
             android:background="@drawable/bg_sharp_ripple"
             android:clickable="true"
             android:contentDescription="@string/cd_pinned_extension"
-            android:focusable="true"
-            android:visibility="gone">
+            android:focusable="true">
 
             <ImageView
                 android:id="@+id/pinned_extension_icon"
@@ -155,6 +221,7 @@
 
         <ImageButton
             android:id="@+id/btn_menu"
+            android:visibility="gone"
             android:layout_width="@dimen/touch_target_min"
             android:layout_height="@dimen/touch_target_min"
             android:background="@drawable/bg_sharp_ripple"

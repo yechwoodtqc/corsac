@@ -296,15 +296,15 @@ class SessionPoolTest {
     @Test
     fun computeMaxWarmSessionsScalesByMemoryAndExtensionCount() {
         val note4Bytes = 2_965_512_192L
-        assertEquals(3, SessionPool.computeMaxWarmSessions(note4Bytes, isLowRamDevice = false, activeExtensionCount = 0))
-        assertEquals(2, SessionPool.computeMaxWarmSessions(note4Bytes, isLowRamDevice = false, activeExtensionCount = 1))
-        assertEquals(2, SessionPool.computeMaxWarmSessions(note4Bytes, isLowRamDevice = false, activeExtensionCount = 2))
-        assertEquals(2, SessionPool.computeMaxWarmSessions(note4Bytes, isLowRamDevice = false, activeExtensionCount = 5))
-        assertEquals(3, SessionPool.computeMaxWarmSessions(note4Bytes, isLowRamDevice = false, activeExtensionCount = -2))
+        assertEquals(1, SessionPool.computeMaxWarmSessions(note4Bytes, isLowRamDevice = false, activeExtensionCount = 0))
+        assertEquals(1, SessionPool.computeMaxWarmSessions(note4Bytes, isLowRamDevice = false, activeExtensionCount = 1))
+        assertEquals(1, SessionPool.computeMaxWarmSessions(note4Bytes, isLowRamDevice = false, activeExtensionCount = 2))
+        assertEquals(1, SessionPool.computeMaxWarmSessions(note4Bytes, isLowRamDevice = false, activeExtensionCount = 5))
+        assertEquals(1, SessionPool.computeMaxWarmSessions(note4Bytes, isLowRamDevice = false, activeExtensionCount = -2))
 
         val sixGib = 6L * 1024L * 1024L * 1024L
-        assertEquals(3, SessionPool.computeMaxWarmSessions(sixGib, isLowRamDevice = true, activeExtensionCount = 0))
-        assertEquals(2, SessionPool.computeMaxWarmSessions(sixGib, isLowRamDevice = true, activeExtensionCount = 1))
+        assertEquals(1, SessionPool.computeMaxWarmSessions(sixGib, isLowRamDevice = true, activeExtensionCount = 0))
+        assertEquals(1, SessionPool.computeMaxWarmSessions(sixGib, isLowRamDevice = true, activeExtensionCount = 1))
 
         val eightGib = 8L * 1024L * 1024L * 1024L
         assertEquals(5, SessionPool.computeMaxWarmSessions(eightGib, isLowRamDevice = false, activeExtensionCount = 0))

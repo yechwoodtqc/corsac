@@ -54,7 +54,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "io.github.word_sys.corsac"
+        applicationId = "com.lge.corsac"
         minSdk = 23
         targetSdk = 34
         versionCode = 6
@@ -158,6 +158,15 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            // Robolectric downloads instrumented Android framework jars at test time.
+            // Use the GCS mirror to avoid Maven Central rate limits on shared CI runners.
+            it.systemProperty(
+                "robolectric.dependency.repo.url",
+                "https://maven-central.storage-download.googleapis.com/maven2/",
+            )
+            it.systemProperty("robolectric.dependency.repo.id", "google-maven-central")
+        }
     }
 
     sourceSets.getByName("main").assets.srcDir(generatedNoticesDir)

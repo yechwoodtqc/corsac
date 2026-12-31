@@ -1,0 +1,102 @@
+# SPDX-License-Identifier: MPL-2.0
+name: Android APK (API 23 / ARMv7)
+
+on:
+  # One authoritative build per PR update.
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.event.pull_request.number || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      # This repository uses Git's SHA-256 object format. Configure init before checkout creates .git.
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Read pinned GeckoView build inputs
+        id: engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          source upstream.env
+          set +a
+          echo "tag=$ENGINE_RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          echo "aar=$GECKOVIEW_AAR_NAME" >> "$GITHUB_OUTPUT"
+          echo "sha=$GECKOVIEW_AAR_SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Download pinned GeckoView ARMv7 AAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENGINE_TAG: ${{ steps.engine.outputs.tag }}
+          AAR_NAME: ${{ steps.engine.outputs.aar }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p app/libs
+          if ! gh release download "$ENGINE_TAG" --repo word-sys/corsac --pattern "$AAR_NAME" --dir app/libs; then
+            gh release download "$ENGINE_TAG" --repo yechwoodtqc/corsac --pattern "$AAR_NAME" --dir app/libs
+          fi
+          test -s "app/libs/$AAR_NAME"
+
+      - name: Verify GeckoView checksum
+        env:
+          AAR_NAME: ${{ steps.engine.outputs.aar }}
+          EXPECTED_SHA: ${{ steps.engine.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          ACTUAL_SHA="$(sha256sum "app/libs/$AAR_NAME" | awk '{print $1}')"
+          if [[ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]]; then
+            echo "::error::GeckoView checksum mismatch. Expected $EXPECTED_SHA; got $ACTUAL_SHA"
+            exit 1
+          fi
+
+      # Fast CI: no emulator boot or instrumentation APK compilation.
+      - name: Run unit tests, lint, and assemble APK
+        run: ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: workspace-api23-armv7-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload lint report when checks fail
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: workspace-lint-diagnostics
+          path: |
+            app/build/reports/lint-results-debug.html
+            app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+          if-no-files-found: ignore
+          retention-days: 7

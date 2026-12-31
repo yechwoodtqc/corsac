@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: MPL-2.0
+name: Android Emulator Smoke Tests (API 23 / ARMv7)
+
+on:
+  # Deliberately manual: emulator boot must not delay ordinary APK builds.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      # GitHub-hosted Linux runners do not expose KVM to the emulator.
+      ANDROID_I_WANT_MY_TCG: "yes"
+    steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Read pinned GeckoView build inputs
+        id: engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          source upstream.env
+          set +a
+          echo "tag=$ENGINE_RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          echo "aar=$GECKOVIEW_AAR_NAME" >> "$GITHUB_OUTPUT"
+          echo "sha=$GECKOVIEW_AAR_SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Download pinned GeckoView ARMv7 AAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENGINE_TAG: ${{ steps.engine.outputs.tag }}
+          AAR_NAME: ${{ steps.engine.outputs.aar }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p app/libs
+          if ! gh release download "$ENGINE_TAG" --repo word-sys/corsac --pattern "$AAR_NAME" --dir app/libs; then
+            gh release download "$ENGINE_TAG" --repo yechwoodtqc/corsac --pattern "$AAR_NAME" --dir app/libs
+          fi
+          test -s "app/libs/$AAR_NAME"
+
+      - name: Verify GeckoView checksum
+        env:
+          AAR_NAME: ${{ steps.engine.outputs.aar }}
+          EXPECTED_SHA: ${{ steps.engine.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          ACTUAL_SHA="$(sha256sum "app/libs/$AAR_NAME" | awk '{print $1}')"
+          if [[ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]]; then
+            echo "::error::GeckoView checksum mismatch. Expected $EXPECTED_SHA; got $ACTUAL_SHA"
+            exit 1
+          fi
+
+      - name: Run app smoke tests on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          enable-hw-keyboard: true
+          script: |
+            adb shell getprop ro.product.cpu.abilist
+            # Match the LG Exalt's compact display for layout/focus smoke tests.
+            adb shell wm size 240x400
+            adb shell wm density 160
+            ./gradlew --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=io.github.word_sys.corsac.CorsacSmokeTest :app:connectedDebugAndroidTest

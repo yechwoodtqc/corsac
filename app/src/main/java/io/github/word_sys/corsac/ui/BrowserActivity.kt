@@ -43,6 +43,7 @@ import io.github.word_sys.corsac.engine.SessionHistoryDelegate
 import io.github.word_sys.corsac.engine.SessionNavigationDelegate
 import io.github.word_sys.corsac.engine.SessionPermissionDelegate
 import io.github.word_sys.corsac.engine.TabState
+import io.github.word_sys.corsac.engine.ThreeServicePolicy
 import io.github.word_sys.corsac.extensions.CorsacActionDelegate
 import io.github.word_sys.corsac.extensions.ExtensionActionState
 import io.github.word_sys.corsac.extensions.ExtensionInstaller
@@ -173,6 +174,8 @@ class BrowserActivity :
     private var pendingPrivateUnlockCancel: (() -> Unit)? = null
     private var isDeviceCredentialPromptActive = false
     private var privateContentConcealed = false
+    private var hasRequestedInitialServiceFocus = false
+    private var lastFocusedServiceViewId: Int = R.id.service_github
     private var lastAppliedSystemBarPrivate: Boolean? = null
     private var lastAppliedFlagSecure: Boolean? = null
 
@@ -319,6 +322,12 @@ class BrowserActivity :
             }
         }
 
+        override fun isNavigationAllowed(uri: String): Boolean =
+            ThreeServicePolicy.isAllowedNavigation(uri)
+
+        override fun isNavigationAllowed(uri: String, triggerUri: String?, isRedirect: Boolean): Boolean =
+            ThreeServicePolicy.isAllowedNavigation(uri, triggerUri)
+
         override fun onResolveAllowJavascript(url: String): Boolean {
             val app = CorsacApplication.from(this@BrowserActivity)
             val isPrivate = activeSession?.isPrivate == true
@@ -329,7 +338,9 @@ class BrowserActivity :
             )
         }
 
-        override fun onNewSession(openerTabId: String, uri: String): GeckoResult<GeckoSession> {
+        override fun onNewSession(openerTabId: String, uri: String): GeckoResult<GeckoSession>? {
+            val openerUrl = tabManager.tabStore.getTab(openerTabId)?.url
+            if (!ThreeServicePolicy.isAllowedNavigation(uri, openerUrl)) return null
             val created = tabManager.openChildTabForNewSession(openerTabId, uri)
             // Defer selecting the child tab until Gecko opens the returned unopened session.
             binding.browserRoot.post {
@@ -380,49 +391,23 @@ class BrowserActivity :
         }
 
         override fun onExternalResponse(response: WebResponse) {
+            val activeUrl = activeSession?.state?.url
+            if (!ThreeServicePolicy.isAllowedDownload(response.uri, activeUrl)) {
+                runCatching { response.body?.close() }
+                showSnackbar(getString(R.string.download_permission_denied))
+                return
+            }
             val contentType = response.headers.entries
                 .firstOrNull { it.key.equals("content-type", ignoreCase = true) }
                 ?.value
             val contentDisposition = response.headers.entries
                 .firstOrNull { it.key.equals("content-disposition", ignoreCase = true) }
                 ?.value
-            val isAttachment = contentDisposition
-                ?.contains("attachment", ignoreCase = true) == true
-            val isInlinePdf = IncomingFileHandler.normalizeMimeType(contentType) == "application/pdf" &&
-                !isAttachment &&
-                response.body != null
-            if (isInlinePdf) {
-                val targetTabId = activeTabId ?: tabManager.tabStore.activeTabId()
-                val rawName = Uri.parse(response.uri).lastPathSegment ?: "document.pdf"
-                lifecycleScope.launch {
-                    val result = IncomingFileHandler.stageStream(
-                        context = this@BrowserActivity,
-                        input = response.body!!,
-                        rawFilename = rawName,
-                        mimeType = "application/pdf",
-                    )
-                    if (isDestroyed) return@launch
-                    when (result) {
-                        is IncomingFileHandler.OpenFileResult.Ready -> {
-                            hideCrashBanner()
-                            currentScrollY = 0
-                            dynamicToolbarController.onPageNavigation()
-                            if (targetTabId != null && targetTabId == activeTabId) {
-                                loadUrlInActiveTab(result.fileUri)
-                            } else {
-                                tabManager.createTab(
-                                    url = result.fileUri,
-                                    isPrivate = activeSession?.state?.isPrivate == true,
-                                    select = true,
-                                )
-                            }
-                        }
-                        else -> showFileOpenError(result)
-                    }
-                }
-                return
-            }
-            val isXpi = CorsacDownloadManager.isXpiResponse(response.uri, contentType, contentDisposition)
+            val isXpi = CorsacDownloadManager.isXpiResponse(
+                response.uri,
+                contentType,
+                contentDisposition,
+            )
             val startDownload = {
                 runWithStoragePermission(
                     onCancel = { runCatching { response.body?.close() } },
@@ -442,16 +427,17 @@ class BrowserActivity :
                 }
             }
             if (isXpi) {
-                startDownload()
-            } else {
-                val (filename, resolvedMime) = CorsacDownloadManager.resolveExternalResponseMetadata(response)
-                confirmDangerousDownloadIfNeeded(
-                    filename = filename,
-                    mimeType = resolvedMime,
-                    onCancel = { runCatching { response.body?.close() } },
-                    onProceed = startDownload,
-                )
+                runCatching { response.body?.close() }
+                return
             }
+            val (filename, mimeType) =
+                CorsacDownloadManager.resolveExternalResponseMetadata(response)
+            confirmDangerousDownloadIfNeeded(
+                filename = filename,
+                mimeType = mimeType,
+                onCancel = { runCatching { response.body?.close() } },
+                onProceed = startDownload,
+            )
         }
 
         override fun onCrash() {
@@ -534,6 +520,15 @@ class BrowserActivity :
         app.preferences.registerListener(preferenceChangeListener)
         applyToolbarPositionFromIntent(intent)
         applyDynamicToolbarFromIntent(intent)
+        binding.browserToolbar.onServiceGithubClicked = {
+            loadUrlInActiveTab("https://github.com/")
+        }
+        binding.browserToolbar.onServiceChatGptClicked = {
+            loadUrlInActiveTab("https://chatgpt.com/")
+        }
+        binding.browserToolbar.onServiceClaudeClicked = {
+            loadUrlInActiveTab("https://claude.ai/")
+        }
         binding.browserToolbar.onTabsClicked = { openTabTray() }
         binding.browserToolbar.onTabsLongClicked = { showNewContainerTabDialog() }
         binding.browserToolbar.onPinnedExtensionClicked = {
@@ -841,43 +836,102 @@ class BrowserActivity :
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && !hasRequestedInitialServiceFocus && ::binding.isInitialized) {
+            hasRequestedInitialServiceFocus = true
+            binding.browserToolbar.binding.serviceGithub.requestFocus()
+        }
         fullscreenManager.onWindowFocusChanged(hasFocus)
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN) {
-            if (event.isCtrlPressed) {
-                when (event.keyCode) {
-                    KeyEvent.KEYCODE_L -> {
-                        ensureAwesomeScreenController().show(currentTabState().url)
-                        return true
-                    }
-                    KeyEvent.KEYCODE_T -> {
-                        openUrlInSession(configuredHomepageUrl(), isPrivate = false)
-                        return true
-                    }
-                    KeyEvent.KEYCODE_W -> {
-                        activeTabId?.let { handleCloseTab(it, fromTray = false) }
-                        return true
-                    }
-                    KeyEvent.KEYCODE_F -> {
-                        onOpenFindInPage?.invoke()
-                        return true
-                    }
-                    KeyEvent.KEYCODE_R -> {
-                        activeSession?.reload(bypassCache = event.isShiftPressed)
+        if (::binding.isInitialized) {
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                val serviceIds = intArrayOf(
+                    R.id.service_github,
+                    R.id.service_chatgpt,
+                    R.id.service_claude,
+                )
+                val focusedId = currentFocus?.id
+                if (focusedId != null && focusedId in serviceIds) {
+                    lastFocusedServiceViewId = focusedId
+                    if (event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                        binding.geckoView.requestFocus()
                         return true
                     }
                 }
-            } else if (event.isAltPressed) {
-                when (event.keyCode) {
-                    KeyEvent.KEYCODE_DPAD_LEFT -> {
-                        activeSession?.takeIf { it.state.canGoBack }?.goBack()
-                        return true
+            }
+
+            // GeckoView receives DPAD arrows as page-scrolling keys by default.
+            // Translate vertical D-pad navigation into browser Tab traversal so
+            // every keyboard-focusable DOM control can be reached without touch.
+            if (
+                binding.geckoView.hasFocus() &&
+                (event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
+                    event.keyCode == KeyEvent.KEYCODE_DPAD_UP)
+            ) {
+                val reverse = event.keyCode == KeyEvent.KEYCODE_DPAD_UP
+                val metaState = if (reverse) {
+                    event.metaState or KeyEvent.META_SHIFT_ON
+                } else {
+                    event.metaState and KeyEvent.META_SHIFT_ON.inv()
+                }
+                val tabEvent = KeyEvent(
+                    event.downTime,
+                    event.eventTime,
+                    event.action,
+                    KeyEvent.KEYCODE_TAB,
+                    event.repeatCount,
+                    metaState,
+                )
+                if (binding.geckoView.dispatchKeyEvent(tabEvent)) {
+                    return true
+                }
+                // At the beginning of a page, let Up return to the browser
+                // service row if the document has no previous focus target.
+                if (
+                    reverse &&
+                    event.action == KeyEvent.ACTION_DOWN &&
+                    currentScrollY <= 0
+                ) {
+                    binding.browserToolbar.findViewById<View>(lastFocusedServiceViewId).requestFocus()
+                    return true
+                }
+            }
+
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                if (event.isCtrlPressed) {
+                    when (event.keyCode) {
+                        KeyEvent.KEYCODE_L -> {
+                            ensureAwesomeScreenController().show(currentTabState().url)
+                            return true
+                        }
+                        KeyEvent.KEYCODE_T -> {
+                            openUrlInSession(configuredHomepageUrl(), isPrivate = false)
+                            return true
+                        }
+                        KeyEvent.KEYCODE_W -> {
+                            activeTabId?.let { handleCloseTab(it, fromTray = false) }
+                            return true
+                        }
+                        KeyEvent.KEYCODE_F -> {
+                            onOpenFindInPage?.invoke()
+                            return true
+                        }
+                        KeyEvent.KEYCODE_R -> {
+                            activeSession?.reload(bypassCache = event.isShiftPressed)
+                            return true
+                        }
                     }
-                    KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                        activeSession?.takeIf { it.state.canGoForward }?.goForward()
-                        return true
+                } else if (event.isAltPressed) {
+                    when (event.keyCode) {
+                        KeyEvent.KEYCODE_DPAD_LEFT -> {
+                            activeSession?.takeIf { it.state.canGoBack }?.goBack()
+                            return true
+                        }
+                        KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                            activeSession?.takeIf { it.state.canGoForward }?.goForward()
+                            return true
+                        }
                     }
                 }
             }
@@ -2635,38 +2689,26 @@ class BrowserActivity :
 
     private fun applyAppearancePreferences() {
         val prefs = CorsacApplication.from(this).preferences
-        if (!hasIntentToolbarPositionOverride) {
-            val desiredPosition = if (prefs.isBottomToolbar) {
-                ToolbarPosition.BOTTOM
-            } else {
-                ToolbarPosition.TOP
-            }
-            if (toolbarPositionController.position != desiredPosition) {
-                toolbarPositionController.apply(desiredPosition)
-                dynamicToolbarController.onToolbarPositionChanged()
-                findInPageController?.onToolbarPositionChanged()
-            }
+        // The three-service terminal keeps its service switcher fixed at the top.
+        if (toolbarPositionController.position != ToolbarPosition.TOP) {
+            toolbarPositionController.apply(ToolbarPosition.TOP)
+            dynamicToolbarController.onToolbarPositionChanged()
+            findInPageController?.onToolbarPositionChanged()
         }
         if (::tabManager.isInitialized) {
             applySystemBarPrivacyTint(currentTabState().isPrivate)
         }
-        if (!hasIntentDynamicToolbarOverride) {
-            dynamicToolbarController.isEnabled = prefs.hideToolbarOnScroll
-        }
+        // Never hide the only service navigation controls while scrolling.
+        dynamicToolbarController.isEnabled = false
         pullToRefreshPrefEnabled = prefs.pullToRefreshEnabled
         updateSwipeRefreshEnabled()
     }
 
     private fun applyToolbarPositionFromIntent(intent: Intent?) {
-        val extra = intent?.getStringExtra(EXTRA_TOOLBAR_POSITION)?.lowercase() ?: return
-        val nextPosition = when (extra) {
-            "bottom" -> ToolbarPosition.BOTTOM
-            "top" -> ToolbarPosition.TOP
-            else -> return
-        }
+        intent?.removeExtra(EXTRA_TOOLBAR_POSITION)
         hasIntentToolbarPositionOverride = true
-        if (toolbarPositionController.position != nextPosition) {
-            toolbarPositionController.apply(nextPosition)
+        if (toolbarPositionController.position != ToolbarPosition.TOP) {
+            toolbarPositionController.apply(ToolbarPosition.TOP)
             dynamicToolbarController.onToolbarPositionChanged()
             findInPageController?.onToolbarPositionChanged()
         }
@@ -2674,10 +2716,9 @@ class BrowserActivity :
 
     private fun applyDynamicToolbarFromIntent(intent: Intent?) {
         if (intent == null || !intent.hasExtra(EXTRA_DYNAMIC_TOOLBAR)) return
-        val enabled = intent.getBooleanExtra(EXTRA_DYNAMIC_TOOLBAR, true)
         intent.removeExtra(EXTRA_DYNAMIC_TOOLBAR)
         hasIntentDynamicToolbarOverride = true
-        dynamicToolbarController.isEnabled = enabled
+        dynamicToolbarController.isEnabled = false
     }
 
     private fun handleSettingsActionExtras(intent: Intent?) {

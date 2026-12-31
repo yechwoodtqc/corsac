@@ -1,38 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission
-        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="28" />
-    <uses-permission
-        android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-
-    <uses-feature
-        android:name="android.hardware.camera"
-        android:required="false" />
-    <uses-feature
-        android:name="android.hardware.camera.autofocus"
-        android:required="false" />
-    <uses-feature
-        android:name="android.hardware.location"
-        android:required="false" />
-    <uses-feature
-        android:name="android.hardware.location.gps"
-        android:required="false" />
-    <uses-feature
-        android:name="android.hardware.microphone"
-        android:required="false" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
     <application
         android:name=".CorsacApplication"
@@ -43,120 +16,30 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Corsac"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="false">
 
+        <!-- Deliberately launcher-only: this package is not registered as a web browser. -->
         <activity
             android:name=".ui.BrowserActivity"
             android:configChanges="keyboard|keyboardHidden|mcc|mnc|orientation|screenSize|locale|layoutDirection|smallestScreenSize|screenLayout"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
-
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/plain" />
-            </intent-filter>
-
-            <intent-filter android:label="@string/intent_process_text_search">
-                <action android:name="android.intent.action.PROCESS_TEXT" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/plain" />
-            </intent-filter>
-
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="content" />
-                <data android:scheme="file" />
-                <data android:mimeType="application/pdf" />
-                <data android:mimeType="text/html" />
-                <data android:mimeType="application/xhtml+xml" />
-                <data android:mimeType="text/plain" />
-                <data android:mimeType="text/xml" />
-                <data android:mimeType="application/xml" />
-                <data android:mimeType="image/svg+xml" />
-                <data android:mimeType="image/png" />
-                <data android:mimeType="image/jpeg" />
-                <data android:mimeType="image/gif" />
-                <data android:mimeType="image/webp" />
-            </intent-filter>
-
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="file" />
-                <data android:host="*" />
-                <data android:pathPattern=".*\\.pdf" />
-                <data android:pathPattern=".*\\..*\\.pdf" />
-                <data android:pathPattern=".*\\.PDF" />
-                <data android:pathPattern=".*\\..*\\.PDF" />
-                <data android:pathPattern=".*\\.html" />
-                <data android:pathPattern=".*\\..*\\.html" />
-                <data android:pathPattern=".*\\.HTML" />
-                <data android:pathPattern=".*\\..*\\.HTML" />
-                <data android:pathPattern=".*\\.htm" />
-                <data android:pathPattern=".*\\..*\\.htm" />
-                <data android:pathPattern=".*\\.HTM" />
-                <data android:pathPattern=".*\\..*\\.HTM" />
-                <data android:pathPattern=".*\\.xhtml" />
-                <data android:pathPattern=".*\\..*\\.xhtml" />
-                <data android:pathPattern=".*\\.XHTML" />
-                <data android:pathPattern=".*\\..*\\.XHTML" />
-                <data android:pathPattern=".*\\.txt" />
-                <data android:pathPattern=".*\\..*\\.txt" />
-                <data android:pathPattern=".*\\.TXT" />
-                <data android:pathPattern=".*\\..*\\.TXT" />
-                <data android:pathPattern=".*\\.xml" />
-                <data android:pathPattern=".*\\..*\\.xml" />
-                <data android:pathPattern=".*\\.XML" />
-                <data android:pathPattern=".*\\..*\\.XML" />
-                <data android:pathPattern=".*\\.svg" />
-                <data android:pathPattern=".*\\..*\\.svg" />
-                <data android:pathPattern=".*\\.SVG" />
-                <data android:pathPattern=".*\\..*\\.SVG" />
-            </intent-filter>
         </activity>
 
-        <activity
-            android:name=".ui.IntentReceiverActivity"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:relinquishTaskIdentity="true"
-            android:taskAffinity=""
-            android:theme="@style/Theme.Corsac.Transparent">
-
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="http" />
-                <data android:scheme="https" />
-            </intent-filter>
-
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="http" />
-                <data android:scheme="https" />
-                <data android:mimeType="text/html" />
-                <data android:mimeType="application/xhtml+xml" />
-            </intent-filter>
-        </activity>
-
-        <activity
-            android:name=".ui.customtabs.CustomTabActivity"
-            android:autoRemoveFromRecents="false"
-            android:configChanges="keyboard|keyboardHidden|mcc|mnc|orientation|screenSize|locale|layoutDirection|smallestScreenSize|screenLayout"
-            android:exported="true"
-            android:taskAffinity=""
-            android:windowSoftInputMode="adjustResize" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <activity
             android:name=".ui.settings.SettingsActivity"
@@ -168,38 +51,5 @@
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value=".ui.BrowserActivity" />
         </activity>
-
-        <!-- Custom Tabs service must be exported without a permission so third-party apps can bind it -->
-        <service
-            android:name=".customtabs.CorsacCustomTabsService"
-            android:exported="true"
-            tools:ignore="ExportedService">
-            <intent-filter>
-                <action android:name="android.support.customtabs.action.CustomTabsService" />
-                <category android:name="androidx.browser.customtabs.category.ColorSchemeCustomization" />
-            </intent-filter>
-        </service>
-
-        <receiver
-            android:name=".tabs.PrivateBrowsingNotification$ClosePrivateTabsReceiver"
-            android:exported="false" />
-
-        <receiver
-            android:name=".downloads.DownloadTracker"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
-            </intent-filter>
-        </receiver>
-
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.fileprovider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
     </application>
 </manifest>
