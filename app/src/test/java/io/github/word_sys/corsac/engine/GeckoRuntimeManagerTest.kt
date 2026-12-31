@@ -33,6 +33,9 @@ class GeckoRuntimeManagerTest {
             reduceVisualEffects = false,
         )
         assertTrue(yaml.contains("layout.css.backdrop-filter.enabled: false"))
+        assertTrue(yaml.contains("accessibility.tabfocus: 7"))
+        assertTrue(yaml.contains("browser.display.focus_ring_on_anything: true"))
+        assertTrue(yaml.contains("browser.display.focus_ring_width: 2"))
         assertTrue(yaml.contains("layout.css.scroll-driven-animations.enabled: false"))
         assertTrue(yaml.contains("fission.webContentIsolationStrategy: 2"))
         assertTrue(yaml.contains("dom.ipc.processPrelaunch.enabled: false"))
