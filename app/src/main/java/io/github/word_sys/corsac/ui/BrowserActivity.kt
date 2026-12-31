@@ -844,59 +844,94 @@ class BrowserActivity :
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN && ::binding.isInitialized) {
-            val serviceIds = intArrayOf(
-                R.id.service_github,
-                R.id.service_chatgpt,
-                R.id.service_claude,
-            )
-            val focusedId = currentFocus?.id
-            if (focusedId != null && focusedId in serviceIds) {
-                lastFocusedServiceViewId = focusedId
-                if (event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
-                    binding.geckoView.requestFocus()
+        if (::binding.isInitialized) {
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                val serviceIds = intArrayOf(
+                    R.id.service_github,
+                    R.id.service_chatgpt,
+                    R.id.service_claude,
+                )
+                val focusedId = currentFocus?.id
+                if (focusedId != null && focusedId in serviceIds) {
+                    lastFocusedServiceViewId = focusedId
+                    if (event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                        binding.geckoView.requestFocus()
+                        return true
+                    }
+                }
+            }
+
+            // GeckoView receives DPAD arrows as page-scrolling keys by default.
+            // Translate vertical D-pad navigation into browser Tab traversal so
+            // every keyboard-focusable DOM control can be reached without touch.
+            if (
+                binding.geckoView.hasFocus() &&
+                (event.keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
+                    event.keyCode == KeyEvent.KEYCODE_DPAD_UP)
+            ) {
+                val reverse = event.keyCode == KeyEvent.KEYCODE_DPAD_UP
+                val metaState = if (reverse) {
+                    event.metaState or KeyEvent.META_SHIFT_ON
+                } else {
+                    event.metaState and KeyEvent.META_SHIFT_ON.inv()
+                }
+                val tabEvent = KeyEvent(
+                    event.downTime,
+                    event.eventTime,
+                    event.action,
+                    KeyEvent.KEYCODE_TAB,
+                    event.repeatCount,
+                    metaState,
+                )
+                if (binding.geckoView.dispatchKeyEvent(tabEvent)) {
                     return true
                 }
-            } else if (
-                binding.geckoView.hasFocus() &&
-                event.keyCode == KeyEvent.KEYCODE_DPAD_UP &&
-                currentScrollY <= 0
-            ) {
-                binding.browserToolbar.findViewById<View>(lastFocusedServiceViewId).requestFocus()
-                return true
-            }
-            if (event.isCtrlPressed) {
-                when (event.keyCode) {
-                    KeyEvent.KEYCODE_L -> {
-                        ensureAwesomeScreenController().show(currentTabState().url)
-                        return true
-                    }
-                    KeyEvent.KEYCODE_T -> {
-                        openUrlInSession(configuredHomepageUrl(), isPrivate = false)
-                        return true
-                    }
-                    KeyEvent.KEYCODE_W -> {
-                        activeTabId?.let { handleCloseTab(it, fromTray = false) }
-                        return true
-                    }
-                    KeyEvent.KEYCODE_F -> {
-                        onOpenFindInPage?.invoke()
-                        return true
-                    }
-                    KeyEvent.KEYCODE_R -> {
-                        activeSession?.reload(bypassCache = event.isShiftPressed)
-                        return true
-                    }
+                // At the beginning of a page, let Up return to the browser
+                // service row if the document has no previous focus target.
+                if (
+                    reverse &&
+                    event.action == KeyEvent.ACTION_DOWN &&
+                    currentScrollY <= 0
+                ) {
+                    binding.browserToolbar.findViewById<View>(lastFocusedServiceViewId).requestFocus()
+                    return true
                 }
-            } else if (event.isAltPressed) {
-                when (event.keyCode) {
-                    KeyEvent.KEYCODE_DPAD_LEFT -> {
-                        activeSession?.takeIf { it.state.canGoBack }?.goBack()
-                        return true
+            }
+
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                if (event.isCtrlPressed) {
+                    when (event.keyCode) {
+                        KeyEvent.KEYCODE_L -> {
+                            ensureAwesomeScreenController().show(currentTabState().url)
+                            return true
+                        }
+                        KeyEvent.KEYCODE_T -> {
+                            openUrlInSession(configuredHomepageUrl(), isPrivate = false)
+                            return true
+                        }
+                        KeyEvent.KEYCODE_W -> {
+                            activeTabId?.let { handleCloseTab(it, fromTray = false) }
+                            return true
+                        }
+                        KeyEvent.KEYCODE_F -> {
+                            onOpenFindInPage?.invoke()
+                            return true
+                        }
+                        KeyEvent.KEYCODE_R -> {
+                            activeSession?.reload(bypassCache = event.isShiftPressed)
+                            return true
+                        }
                     }
-                    KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                        activeSession?.takeIf { it.state.canGoForward }?.goForward()
-                        return true
+                } else if (event.isAltPressed) {
+                    when (event.keyCode) {
+                        KeyEvent.KEYCODE_DPAD_LEFT -> {
+                            activeSession?.takeIf { it.state.canGoBack }?.goBack()
+                            return true
+                        }
+                        KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                            activeSession?.takeIf { it.state.canGoForward }?.goForward()
+                            return true
+                        }
                     }
                 }
             }
